@@ -5,16 +5,17 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { Dot } from "@/components/Members";
-import { IBell, IChevR, IHeart, ILogout, IPhoto, IStar, ISync } from "@/components/Icons";
+import { IBell, IChevR, IHeart, ILogout, IStar } from "@/components/Icons";
 import { api } from "@/lib/client/api";
 import { refresh } from "@/lib/client/mutate";
 import { COLOR_KEYS } from "@/lib/colors";
 import { disablePush, enablePush, isIOS, isStandalone, pushSupported } from "@/lib/client/pwa";
+import { getThemePref, setThemePref, type ThemePref } from "@/lib/client/theme";
 
 function Row({ href, icon, title, sub, tint }: { href: string; icon: React.ReactNode; title: string; sub: string; tint: string }) {
   return (
     <Link href={href} className="flex items-center gap-3 p-3 active:bg-canvas">
-      <span className="grid h-11 w-11 place-items-center rounded-2xl" style={{ background: tint }}>{icon}</span>
+      <span className={`grid h-11 w-11 place-items-center rounded-2xl ${tint}`}>{icon}</span>
       <span className="flex-1">
         <span className="block font-semibold">{title}</span>
         <span className="text-sm text-ink-soft">{sub}</span>
@@ -32,12 +33,12 @@ export default function MorePage() {
   const [hhName, setHhName] = useState(me.household?.name ?? "");
   const [push, setPush] = useState<"on" | "off" | "unsupported" | "needs-install">("off");
   const [standalone, setStandalone] = useState(true);
-  const [ios, setIos] = useState(false);
+  const [theme, setTheme] = useState<ThemePref>("system");
   const myColor = members.find((m) => m.id === me.user.id)?.color ?? me.user.color;
 
   useEffect(() => {
     setStandalone(isStandalone());
-    setIos(isIOS());
+    setTheme(getThemePref());
     if (!pushSupported()) setPush(isIOS() && !isStandalone() ? "needs-install" : "unsupported");
     else if (Notification.permission === "granted")
       navigator.serviceWorker.getRegistration().then((r) => r?.pushManager.getSubscription()).then((s) => setPush(s ? "on" : "off"));
@@ -78,7 +79,7 @@ export default function MorePage() {
   }
 
   async function demo(load: boolean) {
-    if (!load && !confirm("Remove all demo events, chores, meals, lists and photos? Your own data stays.")) return;
+    if (!load && !confirm("Remove all demo events, chores, meals and lists? Your own data stays.")) return;
     await api("/api/household/demo", { method: load ? "POST" : "DELETE", json: load ? { tzOffset: new Date().getTimezoneOffset() } : undefined });
     toast(load ? "Demo data loaded" : "Demo data cleared ✨");
     refresh("/api");
@@ -99,9 +100,7 @@ export default function MorePage() {
   return (
     <div className="space-y-5 px-3 pt-3">
       <div className="card divide-y divide-line overflow-hidden">
-        <Row href="/more/photos" icon={<IPhoto className="h-6 w-6 text-[#9583cf]" />} tint="#e6e0f3" title="Memories" sub="Shared photos & milestones" />
-        <Row href="/more/rewards" icon={<IStar className="h-6 w-6 text-[#b8901c]" />} tint="#fbf0cf" title="Rewards" sub="Stars, prizes & date-night picks" />
-        <Row href="/more/sync" icon={<ISync className="h-6 w-6 text-[#2a8f7e]" />} tint="#d6f1ec" title="Calendar sync" sub="Google Calendar, .ics import/export" />
+        <Row href="/more/rewards" icon={<IStar className="h-6 w-6 text-butter-ink" />} tint="bg-butter-soft" title="Rewards" sub="Stars, prizes & date-night picks" />
       </div>
 
       {/* Pairing */}
@@ -135,14 +134,10 @@ export default function MorePage() {
 
       {/* Install + notifications */}
       {!standalone && (
-        <section className="card bg-gradient-to-br from-brand-soft to-white p-4">
+        <section className="card bg-gradient-to-br from-brand-soft to-paper p-4">
           <h2 className="font-display text-lg font-semibold">📲 Add Duo to your home screen</h2>
           <p className="mt-1 text-sm text-ink-soft">
-            {ios ? (
-              <>In Safari tap <strong>Share</strong> → <strong>Add to Home Screen</strong>. It opens full-screen like a real app, and enables notifications on iPhone.</>
-            ) : (
-              <>Open your browser menu and choose <strong>Install app</strong> / <strong>Add to Home screen</strong>.</>
-            )}
+            Open this page in <strong>Safari</strong>, tap <strong>Share</strong> → <strong>Add to Home Screen</strong>. Duo then opens full-screen like a real app, and notifications can be turned on.
           </p>
         </section>
       )}
@@ -151,12 +146,12 @@ export default function MorePage() {
         <div className="flex-1">
           <p className="font-semibold">Notifications</p>
           <p className="text-sm text-ink-soft">
-            {push === "needs-install" ? "Add Duo to your Home Screen first (iOS 16.4+)." : push === "unsupported" ? "Not supported in this browser." : "New plans, assigned chores & reminders."}
+            {push === "needs-install" ? "Add Duo to your Home Screen first (needs iOS 16.4 or later)." : push === "unsupported" ? "Not supported in this browser." : "New plans, assigned chores & reminders."}
           </p>
         </div>
         {(push === "on" || push === "off") && (
           <button onClick={togglePush} role="switch" aria-checked={push === "on"} className={`relative h-8 w-14 rounded-full transition ${push === "on" ? "bg-brand" : "bg-line"}`}>
-            <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${push === "on" ? "left-7" : "left-1"}`} />
+            <span className={`absolute top-1 h-6 w-6 rounded-full bg-paper shadow transition-all ${push === "on" ? "left-7" : "left-1"}`} />
           </button>
         )}
       </section>
@@ -164,6 +159,32 @@ export default function MorePage() {
       {/* Settings */}
       <section className="card space-y-4 p-4">
         <h2 className="font-display text-lg font-semibold">Settings</h2>
+        <div>
+          <span className="label">Appearance</span>
+          <div className="grid grid-cols-3 rounded-xl bg-canvas p-1" role="radiogroup" aria-label="Appearance">
+            {(
+              [
+                ["system", "📱 Auto"],
+                ["light", "☀️ Light"],
+                ["dark", "🌙 Dark"],
+              ] as const
+            ).map(([v, label]) => (
+              <button
+                key={v}
+                role="radio"
+                aria-checked={theme === v}
+                onClick={() => {
+                  setTheme(v);
+                  setThemePref(v);
+                }}
+                className={`min-h-10 rounded-lg text-sm font-semibold transition ${theme === v ? "bg-paper text-ink shadow-[var(--shadow-card)]" : "text-ink-soft"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-xs text-ink-faint">Auto follows your iPhone&apos;s Light/Dark setting.</p>
+        </div>
         <label className="block">
           <span className="label">Your name</span>
           <input className="field" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== me.user.name && saveProfile({ name: name.trim() })} />

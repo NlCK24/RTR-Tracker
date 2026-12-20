@@ -1,0 +1,142 @@
+[
+ {
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "mode": "light",
+  "name": "splash-1320x2868-light.png"
+ },
+ {
+  "w": 440,
+  "h": 956,
+  "dpr": 3,
+  "mode": "dark",
+  "name": "splash-1320x2868-dark.png"
+ },
+ {
+  "w": 402,
+  "h": 874,
+  "dpr": 3,
+  "mode": "light",
+  "name": "splash-1206x2622-light.png"
+ },
+ {
+  "w": 402,
+  "h": 874,
+  "dpr": 3,
+  "mode": "dark",
+  "name": "splash-1206x2622-dark.png"
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "dpr": 3,
+  "mode": "light",
+  "name": "splash-1290x2796-light.png"
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "dpr": 3,
+  "mode": "dark",
+  "name": "splash-1290x2796-dark.png"
+ },
+ {
+  "w": 393,
+  "h": 852,
+  "dpr": 3,
+  "mode": "light",
+  "name": "splash-1179x2556-light.png"
+ },
+ {
+  "w": 393,
+  "h": 852,
+  "dpr": 3,
+  "mode": "dark",
+  "name": "splash-1179x2556-dark.png"
+ },
+ {
+  "w": 428,
+  "h": 926,
+  "dpr": 3,
+  "mode": "light",
+  "name": "splash-1284x2778-light.png"
+ },
+ {
+  "w": 428,
+  "h": 926,
+  "dpr": 3,
+  "mode": "dark",
+  "name": "splash-1284x2778-dark.png"
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "dpr": 3,
+  "mode": "light",
+  "name": "splash-1170x2532-light.png"
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "dpr": 3,
+  "mode": "dark",
+  "name": "splash-1170x2532-dark.png"
+ },
+ {
+  "w": 375,
+  "h": 812,
+  "dpr": 3,
+  "mode": "light",
+  "name": "splash-1125x2436-light.png"
+ },
+ {
+  "w": 375,
+  "h": 812,
+  "dpr": 3,
+  "mode": "dark",
+  "name": "splash-1125x2436-dark.png"
+ },
+ {
+  "w": 414,
+  "h": 896,
+  "dpr": 3,
+  "mode": "light",
+  "name": "splash-1242x2688-light.png"
+ },
+ {
+  "w": 414,
+  "h": 896,
+  "dpr": 3,
+  "mode": "dark",
+  "name": "splash-1242x2688-dark.png"
+ },
+ {
+  "w": 414,
+  "h": 896,
+  "dpr": 2,
+  "mode": "light",
+  "name": "splash-828x1792-light.png"
+ },
+ {
+  "w": 414,
+  "h": 896,
+  "dpr": 2,
+  "mode": "dark",
+  "name": "splash-828x1792-dark.png"
+ },
+ {
+  "w": 375,
+  "h": 667,
+  "dpr": 2,
+  "mode": "light",
+  "name": "splash-750x1334-light.png"
+ },
+ {
+  "w": 375,
+  "h": 667,
+  "dpr": 2,
+  "mode": "dark",
+  "name": "splash-750x1334-dark.png"
+ }
+]

@@ -59,14 +59,14 @@ export function Agenda({ start, events, meals, tasks, days = 14 }: { start: Date
               {dinner && (
                 <li>
                   <button onClick={() => openCreate("meal", { meal: dinner })} className="flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm active:bg-canvas">
-                    <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#fde3cf]">🍽️</span>
+                    <span className="grid h-7 w-7 place-items-center rounded-lg bg-peach-soft">🍽️</span>
                     <span className="truncate text-ink-soft">Dinner: <span className="font-medium text-ink">{dinner.title}</span></span>
                   </button>
                 </li>
               )}
               {due.map((t) => (
                 <li key={t.id} className="flex items-center gap-3 px-2 py-1.5 text-sm">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#fbf0cf]">{t.emoji ?? "✅"}</span>
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-butter-soft">{t.emoji ?? "✅"}</span>
                   <span className="truncate text-ink-soft">Chore: <span className="font-medium text-ink">{t.title}</span></span>
                 </li>
               ))}

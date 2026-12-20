@@ -15,7 +15,7 @@ export function Avatar({ id, size = 22 }: { id: string; size?: number }) {
   return (
     <span
       title={m.name}
-      className="inline-grid shrink-0 place-items-center rounded-full font-semibold ring-2 ring-white"
+      className="inline-grid shrink-0 place-items-center rounded-full font-semibold ring-2 ring-paper"
       style={{ width: size, height: size, background: c.dot, color: "white", fontSize: size * 0.45 }}
     >
       {m.name[0]?.toUpperCase()}
@@ -47,7 +47,7 @@ export function AssigneePicker({ value, onChange }: { value: string[]; onChange:
           type="button"
           key={o.id}
           onClick={() => onChange(o.id === "__both" ? [] : [o.id])}
-          className={`flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium ring-1 transition ${selected(o.id) ? "bg-ink text-white ring-ink" : "bg-white text-ink ring-line"}`}
+          className={`flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium ring-1 transition ${selected(o.id) ? "bg-sel text-on-sel ring-sel" : "bg-paper text-ink ring-line"}`}
         >
           <Dot c={o.c} />
           {o.label}

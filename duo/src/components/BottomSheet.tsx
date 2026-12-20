@@ -58,9 +58,9 @@ export function BottomSheet({
 
   return createPortal(
     <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true">
-      <div className={`absolute inset-0 bg-ink/30 transition-opacity duration-300 ${shown && open ? "opacity-100" : "opacity-0"}`} onClick={onClose} />
+      <div className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${shown && open ? "opacity-100" : "opacity-0"}`} onClick={onClose} />
       <div
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[92dvh] max-w-xl flex-col rounded-t-[28px] bg-white shadow-[var(--shadow-float)]"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[92dvh] max-w-xl flex-col rounded-t-[28px] bg-paper shadow-[var(--shadow-float)]"
         style={{
           transform: shown && open ? `translateY(${dy}px)` : "translateY(100%)",
           transition: start.current != null ? "none" : "transform 320ms cubic-bezier(.2,.8,.2,1)",

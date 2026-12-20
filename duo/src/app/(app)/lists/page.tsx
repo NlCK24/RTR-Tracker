@@ -39,7 +39,7 @@ function Item({ item }: { item: ListItem }) {
         </div>
       )}
       <div
-        className="relative flex min-h-12 items-center gap-3 bg-white px-2 transition-transform"
+        className="relative flex min-h-12 items-center gap-3 bg-paper px-2 transition-transform"
         style={{ transform: `translateX(${dx}px)`, transitionDuration: dx === 0 ? "200ms" : "0ms" }}
         onTouchStart={(e) => (x0.current = e.touches[0].clientX)}
         onTouchMove={(e) => x0.current != null && setDx(Math.min(0, Math.max(-90, e.touches[0].clientX - x0.current)))}
@@ -132,19 +132,19 @@ function ListsInner() {
         {lists.map((l) => {
           const n = l.items.filter((i) => !i.checked).length;
           return (
-            <button key={l.id} onClick={() => pick(l.id)} className={`flex h-11 shrink-0 items-center gap-2 rounded-2xl px-4 text-sm font-semibold transition ${active === l.id ? "bg-ink text-white" : "bg-white text-ink shadow-[var(--shadow-card)]"}`}>
+            <button key={l.id} onClick={() => pick(l.id)} className={`flex h-11 shrink-0 items-center gap-2 rounded-2xl px-4 text-sm font-semibold transition ${active === l.id ? "bg-sel text-on-sel" : "bg-paper text-ink shadow-[var(--shadow-card)]"}`}>
               <span className="text-base">{l.emoji}</span>
               {l.name}
-              {n > 0 && <span className={`rounded-full px-1.5 text-xs ${active === l.id ? "bg-white/20" : "bg-canvas"}`}>{n}</span>}
+              {n > 0 && <span className={`rounded-full px-1.5 text-xs ${active === l.id ? "bg-paper/20" : "bg-canvas"}`}>{n}</span>}
             </button>
           );
         })}
-        <button onClick={() => setNewList(true)} className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-ink-soft shadow-[var(--shadow-card)]" aria-label="New list">
+        <button onClick={() => setNewList(true)} className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-paper text-ink-soft shadow-[var(--shadow-card)]" aria-label="New list">
           <IPlus className="h-5 w-5" />
         </button>
       </div>
 
-      {isLoading && !lists.length && <div className="mx-3 mt-3 h-64 animate-pulse rounded-2xl bg-white/70" />}
+      {isLoading && !lists.length && <div className="mx-3 mt-3 h-64 animate-pulse rounded-2xl bg-paper/70" />}
 
       {list && (
         <div className="card mx-3 mt-3 p-2">
@@ -182,7 +182,7 @@ function ListsInner() {
           </div>
           <div className="grid grid-cols-3 gap-2">
             {(["GROCERY", "TODO", "OTHER"] as const).map((k) => (
-              <button key={k} type="button" onClick={() => setNl({ ...nl, kind: k })} className={`min-h-11 rounded-xl text-sm font-semibold ${nl.kind === k ? "bg-ink text-white" : "bg-canvas text-ink-soft"}`}>
+              <button key={k} type="button" onClick={() => setNl({ ...nl, kind: k })} className={`min-h-11 rounded-xl text-sm font-semibold ${nl.kind === k ? "bg-sel text-on-sel" : "bg-canvas text-ink-soft"}`}>
                 {k === "GROCERY" ? "🛒 Grocery" : k === "TODO" ? "📌 To-do" : "✨ Other"}
               </button>
             ))}

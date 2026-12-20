@@ -48,7 +48,7 @@ export function ItemSheet({ open, preset, onClose }: { open: boolean; preset?: {
       <div className="space-y-4">
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
           {lists?.map((l) => (
-            <button key={l.id} onClick={() => setListId(l.id)} className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 ${listId === l.id ? "bg-ink text-white ring-ink" : "bg-white ring-line"}`}>
+            <button key={l.id} onClick={() => setListId(l.id)} className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 ${listId === l.id ? "bg-sel text-on-sel ring-sel" : "bg-paper ring-line"}`}>
               <span>{l.emoji}</span> {l.name}
             </button>
           ))}

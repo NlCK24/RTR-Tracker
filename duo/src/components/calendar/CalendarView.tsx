@@ -102,7 +102,7 @@ export function CalendarView() {
         }}
       />
       <div className="mx-3 mt-3 flex items-center gap-2">
-        <div className="grid flex-1 grid-cols-3 rounded-full bg-white p-1 shadow-[var(--shadow-card)]" role="tablist">
+        <div className="grid flex-1 grid-cols-3 rounded-full bg-paper p-1 shadow-[var(--shadow-card)]" role="tablist">
           {(
             [
               ["agenda", "Agenda"],
@@ -110,14 +110,14 @@ export function CalendarView() {
               ["3day", "3 Day"],
             ] as const
           ).map(([v, label]) => (
-            <button key={v} role="tab" aria-selected={view === v} onClick={() => pickView(v)} className={`h-9 rounded-full text-sm font-semibold transition ${view === v ? "bg-ink text-white" : "text-ink-soft"}`}>
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => pickView(v)} className={`h-9 rounded-full text-sm font-semibold transition ${view === v ? "bg-sel text-on-sel" : "text-ink-soft"}`}>
               {label}
             </button>
           ))}
         </div>
       </div>
       {isLoading && !events.length ? (
-        <div className="mx-3 mt-3 h-96 animate-pulse rounded-[var(--radius-card)] bg-white/70" />
+        <div className="mx-3 mt-3 h-96 animate-pulse rounded-[var(--radius-card)] bg-paper/70" />
       ) : (
         <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           {view === "agenda" ? (

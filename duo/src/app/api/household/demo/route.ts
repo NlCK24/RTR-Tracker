@@ -4,7 +4,7 @@ import { clearDemo, hasDemo, seedDemo } from "@/lib/demo";
 import { publish, type Entity } from "@/lib/realtime";
 import { DemoIn } from "@/lib/schemas";
 
-const ALL: Entity[] = ["events", "tasks", "meals", "lists", "photos", "rewards", "household"];
+const ALL: Entity[] = ["events", "tasks", "meals", "lists", "rewards", "household"];
 
 async function broadcast(householdId: string, actorId: string) {
   for (const entity of ALL) await publish({ householdId, entity, actorId });

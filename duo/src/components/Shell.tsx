@@ -12,6 +12,8 @@ import { CreateSheets } from "./CreateSheets";
 import { Sidekick } from "./Sidekick";
 import { PullToRefresh } from "./PullToRefresh";
 import { registerServiceWorker } from "@/lib/client/pwa";
+import { applyTheme, watchSystemTheme } from "@/lib/client/theme";
+import { InstallBanner } from "./InstallBanner";
 
 const NAV = [
   { href: "/calendar", label: "Calendar", Icon: ICalendar },
@@ -36,7 +38,7 @@ function Header() {
   const [sidekick, setSidekick] = useState(false);
   const pills = [{ id: "all", label: "Both", c: "mint" }, ...members.map((m) => ({ id: m.id, label: m.id === me.user.id ? "Me" : m.name, c: m.color }))];
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-white/85 backdrop-blur-xl pt-safe px-safe">
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-xl pt-safe px-safe">
       <div className="flex items-center gap-2 px-4 pt-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
@@ -51,7 +53,7 @@ function Header() {
         <button
           onClick={() => setSidekick(true)}
           aria-label="Open Sidekick assistant"
-          className="flex h-11 items-center gap-1.5 rounded-full bg-gradient-to-br from-brand-soft to-[#e6e0f3] px-3.5 text-sm font-semibold text-ink"
+          className="flex h-11 items-center gap-1.5 rounded-full bg-gradient-to-br from-brand-soft to-lilac-soft px-3.5 text-sm font-semibold text-ink"
         >
           <ISparkle className="h-5 w-5 text-brand-deep" />
           Sidekick
@@ -63,7 +65,7 @@ function Header() {
             key={p.id}
             onClick={() => setFilter(p.id)}
             aria-pressed={filter === p.id}
-            className={`flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition ${filter === p.id ? "bg-ink text-white" : "bg-canvas text-ink-soft"}`}
+            className={`flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition ${filter === p.id ? "bg-sel text-on-sel" : "bg-canvas text-ink-soft"}`}
           >
             <Dot c={p.c} />
             {p.label}
@@ -78,7 +80,7 @@ function Header() {
 function BottomNav() {
   const path = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-white/90 backdrop-blur-xl pb-safe px-safe" aria-label="Main">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-paper/90 backdrop-blur-xl pb-safe px-safe" aria-label="Main">
       <ul className="mx-auto flex h-[var(--nav-h)] max-w-xl items-stretch">
         {NAV.map(({ href, label, Icon }) => {
           const active = path === href || path.startsWith(href + "/");
@@ -141,10 +143,13 @@ function Fab() {
 export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     registerServiceWorker();
+    applyTheme();
+    return watchSystemTheme();
   }, []);
   return (
     <div className="mx-auto min-h-dvh max-w-xl bg-canvas">
       <Header />
+      <InstallBanner />
       <PullToRefresh>
         <main className="pb-nav px-safe">{children}</main>
       </PullToRefresh>

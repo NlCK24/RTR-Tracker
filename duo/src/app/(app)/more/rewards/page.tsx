@@ -42,7 +42,7 @@ export default function RewardsPage() {
                 <span className="font-semibold">{m.id === me.user.id ? "You" : m.name}</span>
               </div>
               <p className="mt-2 flex items-center gap-1 font-display text-3xl font-semibold">
-                <IStar className="h-6 w-6 text-[#e3b93b]" /> {b?.balance ?? 0}
+                <IStar className="h-6 w-6 text-butter" /> {b?.balance ?? 0}
               </p>
               <p className="text-xs text-ink-soft">{b?.earned ?? 0} earned all-time</p>
             </div>
@@ -65,11 +65,11 @@ export default function RewardsPage() {
                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-canvas text-2xl">{r.emoji}</span>
                 <div className="flex-1">
                   <p className="font-semibold">{r.title}</p>
-                  <p className="flex items-center gap-1 text-sm text-[#b8901c]">
+                  <p className="flex items-center gap-1 text-sm text-butter-ink">
                     <IStar className="h-3.5 w-3.5" /> {r.cost}
                   </p>
                 </div>
-                <button onClick={() => redeem(r.id, r.title)} disabled={!can} className={`btn min-h-10 text-sm ${can ? "bg-[#e3b93b] text-white" : "bg-canvas text-ink-faint"}`}>
+                <button onClick={() => redeem(r.id, r.title)} disabled={!can} className={`btn min-h-10 text-sm ${can ? "bg-butter text-white" : "bg-canvas text-ink-faint"}`}>
                   {can ? "Redeem" : `${r.cost - mine} to go`}
                 </button>
                 <button

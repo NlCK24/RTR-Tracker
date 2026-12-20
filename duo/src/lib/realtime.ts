@@ -11,7 +11,7 @@ import { db } from "./db";
  * Works on any long-running Node host; on serverless the SSE stream simply
  * reconnects (EventSource does this automatically).
  */
-export type Entity = "events" | "tasks" | "meals" | "lists" | "photos" | "rewards" | "household";
+export type Entity = "events" | "tasks" | "meals" | "lists" | "rewards" | "household";
 export type Change = { householdId: string; entity: Entity; actorId?: string; id?: string };
 
 const CHANNEL = "duo_changes";

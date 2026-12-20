@@ -114,16 +114,6 @@ export async function seedDemo(db: PrismaClient, householdId: string, who: Who, 
       data: texts.map((text) => ({ listId, text, checked: Boolean(checked), isDemo: true, createdById: who.me })),
     });
 
-  await db.photo.createMany({
-    data: [
-      { caption: "Our first apartment key 🔑", takenOn: key(-120), isMilestone: true },
-      { caption: "Beach day", takenOn: key(-40) },
-      { caption: "Sunday pancakes", takenOn: key(-12) },
-      { caption: "Concert night!", takenOn: key(-5) },
-      { caption: "6 months together 💕", takenOn: key(-60), isMilestone: true },
-      { caption: "Farmers market haul", takenOn: key(-2) },
-    ].map((p, i) => ({ ...p, householdId, uploaderId: who.me, storageKey: `demo:${i}`, mimeType: "image/svg+xml", width: 800, height: i % 2 ? 1000 : 800, isDemo: true })),
-  });
 }
 
 /** Remove all demo rows in a household (real data is untouched). */
@@ -135,7 +125,6 @@ export async function clearDemo(db: PrismaClient, householdId: string) {
     db.task.deleteMany({ where: { householdId, isDemo: true } }),
     db.reward.deleteMany({ where: { householdId, isDemo: true } }),
     db.meal.deleteMany({ where: { householdId, isDemo: true } }),
-    db.photo.deleteMany({ where: { householdId, isDemo: true } }),
   ]);
 }
 

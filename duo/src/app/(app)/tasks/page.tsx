@@ -73,7 +73,7 @@ function TaskRow({ t }: { t: Task }) {
   }
 
   return (
-    <li className={`flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-[var(--shadow-card)] transition ${done ? "opacity-60" : ""}`}>
+    <li className={`flex items-center gap-3 rounded-2xl bg-paper px-3 py-2.5 shadow-[var(--shadow-card)] transition ${done ? "opacity-60" : ""}`}>
       <button onClick={toggle} aria-label={done ? `Mark ${t.title} not done` : `Complete ${t.title}`} className="relative grid h-11 w-11 shrink-0 place-items-center">
         <span className={`grid h-7 w-7 place-items-center rounded-full border-2 transition ${done ? "border-brand bg-brand text-white" : "border-ink-faint/60"} ${popping ? "animate-pop border-brand bg-brand text-white" : ""}`}>
           {(done || popping) && (
@@ -96,7 +96,7 @@ function TaskRow({ t }: { t: Task }) {
               </span>
             )}
             {t.points > 0 && (
-              <span className="flex items-center gap-0.5 font-semibold text-[#b8901c]">
+              <span className="flex items-center gap-0.5 font-semibold text-butter-ink">
                 <IStar className="h-3 w-3" /> {t.points}
               </span>
             )}
@@ -128,7 +128,7 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-5 px-3 pt-3">
-      <Link href="/more/rewards" className="card flex items-center gap-3 bg-gradient-to-r from-[#fbf0cf] to-[#fde3cf] p-4">
+      <Link href="/more/rewards" className="card flex items-center gap-3 bg-gradient-to-r from-butter-soft to-peach-soft p-4">
         <span className="text-3xl">⭐</span>
         <span className="flex-1">
           <span className="block font-display text-lg font-semibold">{myStars} star{myStars === 1 ? "" : "s"}</span>
@@ -136,7 +136,7 @@ export default function TasksPage() {
         </span>
         <IChevR className="h-5 w-5 text-ink-faint" />
       </Link>
-      {isLoading && !data.length && <div className="h-40 animate-pulse rounded-2xl bg-white/70" />}
+      {isLoading && !data.length && <div className="h-40 animate-pulse rounded-2xl bg-paper/70" />}
       {!isLoading && !open.length && (
         <div className="py-10 text-center text-ink-soft">
           <p className="text-4xl">🎉</p>

@@ -74,7 +74,7 @@ export function MonthPicker({ anchor, onPick, dots }: { anchor: Date; onPick: (d
                 onPick(d);
                 setOpen(false);
               }}
-              className={`mx-auto flex h-12 w-11 flex-col items-center justify-center rounded-2xl transition ${sel ? "bg-ink text-white" : isToday ? "bg-brand-soft text-brand-deep" : ""} ${out ? "opacity-35" : ""}`}
+              className={`mx-auto flex h-12 w-11 flex-col items-center justify-center rounded-2xl transition ${sel ? "bg-sel text-on-sel" : isToday ? "bg-brand-soft text-brand-deep" : ""} ${out ? "opacity-35" : ""}`}
               aria-label={d.toDateString()}
               aria-current={sel ? "date" : undefined}
             >

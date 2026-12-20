@@ -31,7 +31,7 @@ export function Onboarding({ name, code: initialCode }: { name: string; code: st
   return (
     <div className="space-y-4">
       <p className="text-center text-lg">Hi {name} 👋</p>
-      <div className="grid grid-cols-2 rounded-2xl bg-white p-1 shadow-[var(--shadow-card)]">
+      <div className="grid grid-cols-2 rounded-2xl bg-paper p-1 shadow-[var(--shadow-card)]">
         {(["create", "join"] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`min-h-11 rounded-xl text-sm font-semibold ${tab === t ? "bg-brand text-white" : "text-ink-soft"}`}>
             {t === "create" ? "Start our space" : "Join my partner"}
@@ -60,7 +60,7 @@ export function Onboarding({ name, code: initialCode }: { name: string; code: st
             <input className="field text-center font-mono text-2xl uppercase tracking-[.4em]" required maxLength={12} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="ABC123" autoCapitalize="characters" />
           </label>
         )}
-        {err && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{err}</p>}
+        {err && <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{err}</p>}
         <button className="btn-primary w-full" disabled={busy}>{tab === "create" ? "Create household" : "Pair up 💞"}</button>
       </form>
     </div>

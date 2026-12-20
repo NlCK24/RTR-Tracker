@@ -1,23 +1,37 @@
 @import "tailwindcss";
 
-@theme {
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic tokens -> Tailwind utilities (bg-paper, text-ink, bg-butter-soft, …) */
+@theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 
-  --color-ink: #24323a;
-  --color-ink-soft: #5d6b73;
-  --color-ink-faint: #97a3a9;
-  --color-paper: #ffffff;
-  --color-canvas: #f6f8f7;
-  --color-line: #e8ecea;
-  --color-brand: #3fb8a3;
-  --color-brand-deep: #2a8f7e;
-  --color-brand-soft: #d6f1ec;
-  --color-accent: #e07b72;
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-paper: var(--paper);
+  --color-canvas: var(--canvas);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-butter: #e3b93b;
+  --color-butter-ink: var(--butter-ink);
+  --color-butter-soft: var(--pal-butter-bg);
+  --color-peach-soft: var(--pal-peach-bg);
+  --color-rose-soft: var(--pal-rose-bg);
+  --color-lilac-soft: var(--pal-lilac-bg);
+  --color-cream: var(--cream);
+  --color-sel: var(--sel);
+  --color-on-sel: var(--on-sel);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
 
   --radius-card: 1.125rem;
-  --shadow-card: 0 1px 2px rgb(20 40 40 / 0.04), 0 4px 16px rgb(20 40 40 / 0.05);
-  --shadow-float: 0 6px 24px rgb(20 60 60 / 0.18), 0 2px 6px rgb(20 60 60 / 0.12);
+  --shadow-card: var(--shadow-card-v);
+  --shadow-float: var(--shadow-float-v);
 }
 
 :root {
@@ -27,12 +41,72 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   color-scheme: light;
+
+  --ink: #24323a;
+  --ink-soft: #5d6b73;
+  --ink-faint: #97a3a9;
+  --paper: #ffffff;
+  --canvas: #f6f8f7;
+  --line: #e8ecea;
+  --brand: #3fb8a3;
+  --brand-deep: #2a8f7e;
+  --brand-soft: #d6f1ec;
+  --accent: #e07b72;
+  --butter-ink: #b8901c;
+  --cream: #fdf6ee;
+  --sel: #24323a;
+  --on-sel: #ffffff;
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
+  --shadow-card-v: 0 1px 2px rgb(20 40 40 / 0.04), 0 4px 16px rgb(20 40 40 / 0.05);
+  --shadow-float-v: 0 6px 24px rgb(20 60 60 / 0.18), 0 2px 6px rgb(20 60 60 / 0.12);
+
+  /* Pastel event palette (see src/lib/colors.ts) */
+  --pal-sky-bg: #dbeef4;    --pal-sky-border: #a9d4e3;    --pal-sky-text: #1f4f60;
+  --pal-rose-bg: #f8dcd9;   --pal-rose-border: #efb3ad;   --pal-rose-text: #6b2a25;
+  --pal-lilac-bg: #e6e0f3;  --pal-lilac-border: #c8bce6;  --pal-lilac-text: #3e3266;
+  --pal-sage-bg: #dcefe0;   --pal-sage-border: #b2dabb;   --pal-sage-text: #285a33;
+  --pal-butter-bg: #fbf0cf; --pal-butter-border: #f1db93; --pal-butter-text: #6a5310;
+  --pal-peach-bg: #fde3cf;  --pal-peach-border: #f6c39b;  --pal-peach-text: #6e3b12;
+  --pal-mint-bg: #d6f1ec;   --pal-mint-border: #a3ded3;   --pal-mint-text: #16524a;
+}
+
+/* Dark: deep slate surfaces, pastels become muted jewel tones with light text. */
+.dark {
+  color-scheme: dark;
+
+  --ink: #e8eef0;
+  --ink-soft: #a9b6bc;
+  --ink-faint: #6f7d84;
+  --paper: #1a2125;
+  --canvas: #0f1417;
+  --line: #2a3439;
+  --brand: #45c2ac;
+  --brand-deep: #7fdcca;
+  --brand-soft: #173d37;
+  --accent: #f0918a;
+  --butter-ink: #ecc75a;
+  --cream: #2a241c;
+  --sel: #3b4a51;
+  --on-sel: #ffffff;
+  --danger: #fda4af;
+  --danger-soft: #3a1820;
+  --shadow-card-v: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-float-v: 0 8px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+
+  --pal-sky-bg: #19343f;    --pal-sky-border: #285466;    --pal-sky-text: #bfe3f0;
+  --pal-rose-bg: #3d2323;   --pal-rose-border: #6a3a37;   --pal-rose-text: #f6cdc8;
+  --pal-lilac-bg: #2b2645;  --pal-lilac-border: #463d70;  --pal-lilac-text: #d9d0f5;
+  --pal-sage-bg: #1d3424;   --pal-sage-border: #2f5539;   --pal-sage-text: #c6ebcf;
+  --pal-butter-bg: #352d14; --pal-butter-border: #5c4c1d; --pal-butter-text: #f5e1a4;
+  --pal-peach-bg: #3a2817;  --pal-peach-border: #634225;  --pal-peach-text: #fad3b4;
+  --pal-mint-bg: #163a35;   --pal-mint-border: #255e55;   --pal-mint-text: #bdeee4;
 }
 
 html,
 body {
-  background: var(--color-canvas);
-  color: var(--color-ink);
+  background: var(--canvas);
+  color: var(--ink);
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none; /* we implement our own pull-to-refresh */
@@ -47,6 +121,10 @@ input,
 select,
 textarea {
   font-size: 16px;
+}
+
+html.theme-anim * {
+  transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease !important;
 }
 
 button {
@@ -99,7 +177,7 @@ button {
 }
 
 @utility field {
-  @apply w-full rounded-xl border border-line bg-white px-3.5 py-3 text-ink outline-none transition placeholder:text-ink-faint focus:border-brand focus:ring-4 focus:ring-brand/15;
+  @apply w-full rounded-xl border border-line bg-paper px-3.5 py-3 text-ink outline-none transition placeholder:text-ink-faint focus:border-brand focus:ring-4 focus:ring-brand/15;
 }
 @utility btn {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition active:scale-[.98] disabled:opacity-50;
@@ -108,13 +186,13 @@ button {
   @apply btn bg-brand text-white shadow-sm hover:bg-brand-deep;
 }
 @utility btn-ghost {
-  @apply btn bg-white text-ink ring-1 ring-line hover:bg-canvas;
+  @apply btn bg-paper text-ink ring-1 ring-line hover:bg-canvas;
 }
 @utility btn-danger {
-  @apply btn bg-rose-50 text-rose-700 ring-1 ring-rose-200;
+  @apply btn bg-danger-soft text-danger ring-1 ring-danger/25;
 }
 @utility card {
-  @apply rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)];
+  @apply rounded-[var(--radius-card)] bg-paper shadow-[var(--shadow-card)] dark:ring-1 dark:ring-line/60;
 }
 @utility label {
   @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-soft;

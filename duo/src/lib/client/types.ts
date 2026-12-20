@@ -16,9 +16,7 @@ export type CalEvent = {
   color: string | null;
   assigneeIds: string[];
   rrule: string | null;
-  source: "LOCAL" | "GOOGLE" | "ICS";
   occurrence?: string;
-  editable: boolean;
 };
 export type Task = {
   id: string;
@@ -45,7 +43,6 @@ export type Meal = {
 };
 export type ListItem = { id: string; listId: string; text: string; quantity: string | null; checked: boolean; checkedById: string | null; sourceMealId: string | null };
 export type List = { id: string; name: string; emoji: string; kind: "GROCERY" | "TODO" | "OTHER"; items: ListItem[] };
-export type Photo = { id: string; caption: string | null; takenOn: string | null; isMilestone: boolean; uploaderId: string; width: number | null; height: number | null; createdAt: string };
 export type Reward = { id: string; title: string; emoji: string; cost: number };
 export type RewardsData = {
   rewards: Reward[];

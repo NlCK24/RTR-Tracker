@@ -108,7 +108,7 @@ export function MealSheet({ open, preset, onClose }: { open: boolean; preset?: {
           <span className="label">Who's cooking</span>
           <div className="flex flex-wrap gap-2">
             {[{ id: null, name: "Together", color: "mint" }, ...members].map((p) => (
-              <button key={p.id ?? "both"} type="button" onClick={() => set("cookId", p.id)} className={`flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium ring-1 ${f.cookId === p.id ? "bg-ink text-white ring-ink" : "bg-white ring-line"}`}>
+              <button key={p.id ?? "both"} type="button" onClick={() => set("cookId", p.id)} className={`flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium ring-1 ${f.cookId === p.id ? "bg-sel text-on-sel ring-sel" : "bg-paper ring-line"}`}>
                 <Dot c={p.color} /> {p.id === me.user.id ? "Me" : p.name}
               </button>
             ))}
@@ -120,7 +120,7 @@ export function MealSheet({ open, preset, onClose }: { open: boolean; preset?: {
             {f.ingredients.map((x, i) => (
               <span key={i} className="inline-flex items-center gap-1 rounded-full bg-canvas py-1 pl-3 pr-1 text-sm">
                 {x}
-                <button type="button" aria-label={`Remove ${x}`} onClick={() => set("ingredients", f.ingredients.filter((_, j) => j !== i))} className="grid h-6 w-6 place-items-center rounded-full text-ink-faint hover:bg-white">
+                <button type="button" aria-label={`Remove ${x}`} onClick={() => set("ingredients", f.ingredients.filter((_, j) => j !== i))} className="grid h-6 w-6 place-items-center rounded-full text-ink-faint hover:bg-paper">
                   <IX className="h-3.5 w-3.5" />
                 </button>
               </span>

@@ -42,9 +42,8 @@ const ENTITY_KEYS: Record<string, string[]> = {
   tasks: ["/api/tasks", "/api/rewards"],
   meals: ["/api/meals"],
   lists: ["/api/lists"],
-  photos: ["/api/photos"],
   rewards: ["/api/rewards"],
-  household: ["/api/me", "/api/calendar/accounts"],
+  household: ["/api/me"],
 };
 
 /** Subscribe to the household SSE stream and revalidate matching SWR keys. */
@@ -145,7 +144,7 @@ function Inner({ me, children }: { me: Me; children: React.ReactNode }) {
       {children}
       <div className="pointer-events-none fixed inset-x-0 z-[80] flex flex-col items-center gap-2 px-4" style={{ top: "calc(var(--safe-top) + 12px)" }}>
         {toasts.map((t) => (
-          <div key={t.id} role="status" className={`animate-rise rounded-full px-4 py-2 text-sm font-medium shadow-[var(--shadow-float)] ${t.tone === "err" ? "bg-rose-600 text-white" : "bg-ink text-white"}`}>
+          <div key={t.id} role="status" className={`animate-rise rounded-full px-4 py-2 text-sm font-medium shadow-[var(--shadow-float)] ${t.tone === "err" ? "bg-rose-600 text-white" : "bg-sel text-on-sel"}`}>
             {t.text}
           </div>
         ))}

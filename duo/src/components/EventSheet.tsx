@@ -31,7 +31,6 @@ export type EventPreset = { event?: CalEvent; day?: string; hour?: number; title
 export function EventSheet({ open, preset, onClose }: { open: boolean; preset?: EventPreset; onClose: () => void }) {
   const { toast, me } = useApp();
   const existing = preset?.event;
-  const readOnly = existing ? !existing.editable : false;
   const [f, setF] = useState(() => init());
   const [busy, setBusy] = useState(false);
 
@@ -100,7 +99,7 @@ export function EventSheet({ open, preset, onClose }: { open: boolean; preset?: 
     };
     setBusy(true);
     try {
-      if (existing) await api(`/api/events/${existing.id}`, { method: "PATCH", json: readOnly ? { assigneeIds: f.assigneeIds } : body });
+      if (existing) await api(`/api/events/${existing.id}`, { method: "PATCH", json: body });
       else await api("/api/events", { method: "POST", json: body });
       await refresh("/api/events");
       toast(existing ? "Event updated" : "Event added 📅");
@@ -131,10 +130,10 @@ export function EventSheet({ open, preset, onClose }: { open: boolean; preset?: 
     <BottomSheet
       open={open}
       onClose={onClose}
-      title={existing ? (readOnly ? "Synced event" : "Edit event") : "New event"}
+      title={existing ? "Edit event" : "New event"}
       footer={
         <div className="flex gap-2">
-          {existing && !readOnly && (
+          {existing && (
             <button onClick={remove} disabled={busy} className="btn-danger w-12 px-0" aria-label="Delete event">
               <ITrash className="h-5 w-5" />
             </button>
@@ -146,17 +145,12 @@ export function EventSheet({ open, preset, onClose }: { open: boolean; preset?: 
       }
     >
       <div className="space-y-4">
-        {readOnly && (
-          <p className="rounded-xl bg-canvas px-3 py-2 text-sm text-ink-soft">
-            From {existing?.source === "GOOGLE" ? "Google Calendar" : "an imported calendar"}. Edit details there — you can still change who it belongs to here.
-          </p>
-        )}
-        <input className="field text-lg font-semibold" placeholder="What's happening?" value={f.title} onChange={(e) => set("title", e.target.value)} disabled={readOnly} autoFocus={!existing} />
+        <input className="field text-lg font-semibold" placeholder="What's happening?" value={f.title} onChange={(e) => set("title", e.target.value)} autoFocus={!existing} />
         <div>
           <span className="label">Who</span>
           <AssigneePicker value={f.assigneeIds} onChange={(v) => set("assigneeIds", v)} />
         </div>
-        <fieldset disabled={readOnly} className="space-y-4">
+        <div className="space-y-4">
           <label className="flex min-h-11 items-center justify-between rounded-xl bg-canvas px-3.5">
             <span className="font-medium">All day</span>
             <input type="checkbox" className="h-5 w-5 accent-[var(--color-brand)]" checked={f.allDay} onChange={(e) => set("allDay", e.target.checked)} />
@@ -184,8 +178,7 @@ export function EventSheet({ open, preset, onClose }: { open: boolean; preset?: 
               </>
             )}
           </div>
-          {(!existing || existing.source === "LOCAL") && (
-            <label className="block">
+          <label className="block">
               <span className="label">Repeat</span>
               <select className="field" value={f.rrule} onChange={(e) => set("rrule", e.target.value)}>
                 {REPEATS.map((r) => (
@@ -193,7 +186,6 @@ export function EventSheet({ open, preset, onClose }: { open: boolean; preset?: 
                 ))}
               </select>
             </label>
-          )}
           <label className="block">
             <span className="label">Where</span>
             <input className="field" placeholder="Add a place" value={f.location} onChange={(e) => set("location", e.target.value)} />
@@ -202,7 +194,7 @@ export function EventSheet({ open, preset, onClose }: { open: boolean; preset?: 
             <span className="label">Notes</span>
             <textarea className="field min-h-20" placeholder="Anything to remember" value={f.notes} onChange={(e) => set("notes", e.target.value)} />
           </label>
-        </fieldset>
+        </div>
       </div>
     </BottomSheet>
   );

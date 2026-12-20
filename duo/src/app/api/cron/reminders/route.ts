@@ -2,14 +2,12 @@ import { db } from "@/lib/db";
 import { handle, HttpError } from "@/lib/api";
 import { pushToUsers } from "@/lib/push";
 import { fmtTime, dayKey } from "@/lib/dates";
-import { renewWatches, syncAccount } from "@/lib/calendar/sync";
 
 /**
  * Hit every ~5 minutes from any scheduler (Vercel Cron, GitHub Actions, crontab):
  *   curl -X POST -H "authorization: Bearer $CRON_SECRET" $APP_URL/api/cron/reminders
  * - pushes a reminder ~15 min before each timed event
  * - once each morning (first run after 8am server time) pushes today's due chores
- * - re-syncs calendars that haven't synced in 30 min and renews Google webhooks
  */
 export const POST = handle(async (req: Request) => {
   const secret = process.env.CRON_SECRET;
@@ -40,9 +38,6 @@ export const POST = handle(async (req: Request) => {
     }
   }
 
-  const stale = await db.calendarAccount.findMany({ where: { OR: [{ lastSyncedAt: null }, { lastSyncedAt: { lt: new Date(now.getTime() - 30 * 60_000) } }] }, select: { id: true } });
-  for (const a of stale) await syncAccount(a.id).catch(() => {});
-  await renewWatches().catch(() => {});
 
-  return { reminders: soon.length, choreDigests: chores, synced: stale.length };
+  return { reminders: soon.length, choreDigests: chores };
 });

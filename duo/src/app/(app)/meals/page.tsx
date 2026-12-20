@@ -72,7 +72,7 @@ export default function MealsPage() {
       </button>
 
       {isLoading && !meals.length ? (
-        <div className="h-80 animate-pulse rounded-2xl bg-white/70" />
+        <div className="h-80 animate-pulse rounded-2xl bg-paper/70" />
       ) : (
         <ul className="space-y-2.5">
           {days.map((d) => {
@@ -87,7 +87,7 @@ export default function MealsPage() {
                 </div>
                 <div className="min-w-0 flex-1 space-y-2">
                   {dm.map((m) => (
-                    <div key={m.id} className="rounded-xl bg-[#fdf6ee] p-2.5">
+                    <div key={m.id} className="rounded-xl bg-cream p-2.5">
                       <button onClick={() => openCreate("meal", { meal: m })} className="flex w-full items-center gap-2 text-left">
                         <span>{SLOT_EMOJI[m.slot]}</span>
                         <span className="min-w-0 flex-1 truncate font-semibold">{m.title}</span>
@@ -99,7 +99,7 @@ export default function MealsPage() {
                           <button
                             onClick={() => toGrocery([m])}
                             disabled={sending === m.id}
-                            className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-white px-3 text-xs font-semibold text-brand-deep ring-1 ring-brand/30 active:scale-95"
+                            className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-paper px-3 text-xs font-semibold text-brand-deep ring-1 ring-brand/30 active:scale-95"
                             aria-label={`Send ${m.title} ingredients to grocery list`}
                           >
                             <ICart className="h-4 w-4" /> {sending === m.id ? "…" : "List"}

@@ -67,7 +67,6 @@ export const ListPatch = ListIn.partial();
 export const ItemIn = z.object({ text: z.string().trim().min(1).max(200), quantity: z.string().max(40).nullish(), id: z.string().max(40).optional() });
 export const ItemPatch = z.object({ text: z.string().trim().min(1).max(200).optional(), quantity: z.string().max(40).nullish(), checked: z.boolean().optional() });
 
-export const PhotoPatch = z.object({ caption: z.string().max(300).nullish(), isMilestone: z.boolean().optional(), takenOn: dayKey.nullish() });
 
 export const PushSubIn = z.object({
   endpoint: z.string().url().max(2000),

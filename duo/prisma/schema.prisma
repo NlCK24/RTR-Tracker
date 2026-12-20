@@ -30,8 +30,6 @@ model Household {
   rewards          Reward[]
   meals            Meal[]
   lists            List[]
-  photos           Photo[]
-  calendarAccounts CalendarAccount[]
 }
 
 model User {
@@ -46,10 +44,8 @@ model User {
 
   sessions         Session[]
   pushSubs         PushSubscription[]
-  calendarAccounts CalendarAccount[]
   completions      TaskCompletion[]
   redemptions      RewardRedemption[]
-  photos           Photo[]
 }
 
 model Session {
@@ -60,12 +56,6 @@ model Session {
   createdAt DateTime @default(now())
 
   @@index([userId])
-}
-
-enum EventSource {
-  LOCAL
-  GOOGLE
-  ICS
 }
 
 model Event {
@@ -81,54 +71,13 @@ model Event {
   color       String? // overrides the assignee color
   assigneeIds String[]    @default([])
   rrule       String? // RFC 5545 RRULE for local recurring events
-  source      EventSource @default(LOCAL)
-  externalId  String? // provider event id (Google event id / ICS UID)
-  accountId   String?
-  account     CalendarAccount? @relation(fields: [accountId], references: [id], onDelete: Cascade)
   createdById String?
   reminderSentAt DateTime?
   isDemo      Boolean     @default(false)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
-  @@unique([accountId, externalId])
   @@index([householdId, start])
-}
-
-enum CalendarProvider {
-  GOOGLE
-  APPLE
-  OUTLOOK
-  YAHOO
-  ICS_URL
-}
-
-// One connected external calendar. Tokens are AES-256-GCM encrypted and are
-// only ever read server-side.
-model CalendarAccount {
-  id              String           @id @default(cuid())
-  householdId     String
-  household       Household        @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  userId          String
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  provider        CalendarProvider
-  accountEmail    String?
-  calendarId      String           @default("primary")
-  accessTokenEnc  String?
-  refreshTokenEnc String?
-  tokenExpiresAt  DateTime?
-  syncToken       String?
-  watchChannelId  String?          @unique
-  watchResourceId String?
-  watchToken      String?
-  watchExpiresAt  DateTime?
-  lastSyncedAt    DateTime?
-  lastError       String?
-  createdAt       DateTime         @default(now())
-
-  events Event[]
-
-  @@unique([userId, provider, calendarId])
 }
 
 enum Recurrence {
@@ -260,25 +209,6 @@ model ListItem {
   updatedAt    DateTime  @updatedAt
 
   @@index([listId])
-}
-
-model Photo {
-  id          String    @id @default(cuid())
-  householdId String
-  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  uploaderId  String
-  uploader    User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
-  storageKey  String // "<file>" in UPLOAD_DIR, or "demo:<n>" for generated demo art
-  mimeType    String    @default("image/jpeg")
-  width       Int?
-  height      Int?
-  caption     String?
-  takenOn     String? // YYYY-MM-DD
-  isMilestone Boolean   @default(false)
-  isDemo      Boolean   @default(false)
-  createdAt   DateTime  @default(now())
-
-  @@index([householdId, createdAt])
 }
 
 model PushSubscription {

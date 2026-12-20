@@ -102,7 +102,7 @@ export function TaskSheet({ open, preset, onClose }: { open: boolean; preset?: {
           <span className="label">Reward stars</span>
           <div className="flex gap-2">
             {[0, 1, 2, 3, 5, 10].map((p) => (
-              <button key={p} type="button" onClick={() => set("points", p)} className={`flex h-11 flex-1 items-center justify-center gap-1 rounded-xl text-sm font-semibold ${f.points === p ? "bg-[#fbf0cf] text-[#6a5310] ring-2 ring-[#e3b93b]" : "bg-canvas text-ink-soft"}`}>
+              <button key={p} type="button" onClick={() => set("points", p)} className={`flex h-11 flex-1 items-center justify-center gap-1 rounded-xl text-sm font-semibold ${f.points === p ? "bg-butter-soft text-[var(--pal-butter-text)] ring-2 ring-butter" : "bg-canvas text-ink-soft"}`}>
                 {p > 0 && <IStar className="h-4 w-4" />}
                 {p || "None"}
               </button>

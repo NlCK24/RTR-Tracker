@@ -14,9 +14,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "vapid": "web-push generate-vapid-keys",
-    "keygen": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64'))\"",
-    "test:sync": "tsx --conditions=react-server scripts/test-google-sync.ts"
+    "vapid": "web-push generate-vapid-keys"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -25,7 +23,6 @@
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "chrono-node": "^2.10.3",
-    "ical.js": "^2.2.1",
     "next": "^15.5.31",
     "pg": "^8.23.1",
     "react": "^19.3.1",

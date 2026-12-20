@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IChevL } from "@/components/Icons";
 
-const TITLES: Record<string, string> = { "/more/photos": "Memories", "/more/rewards": "Rewards", "/more/sync": "Calendar sync" };
+const TITLES: Record<string, string> = { "/more/rewards": "Rewards" };
 
 export default function MoreLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();

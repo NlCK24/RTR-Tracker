@@ -50,18 +50,3 @@ export async function disablePush() {
     await sub.unsubscribe();
   }
 }
-
-/** Downscale a photo in the browser before upload (keeps the gallery lightweight). */
-export async function resizeImage(file: File, max = 1600, quality = 0.85): Promise<{ blob: Blob; width: number; height: number }> {
-  const bmp = await createImageBitmap(file).catch(() => null);
-  if (!bmp) return { blob: file, width: 0, height: 0 };
-  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const w = Math.round(bmp.width * scale);
-  const h = Math.round(bmp.height * scale);
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  canvas.getContext("2d")!.drawImage(bmp, 0, 0, w, h);
-  const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), "image/jpeg", quality));
-  return { blob, width: w, height: h };
-}
