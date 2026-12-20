@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --color-ink: #24323a;
+  --color-ink-soft: #5d6b73;
+  --color-ink-faint: #97a3a9;
+  --color-paper: #ffffff;
+  --color-canvas: #f6f8f7;
+  --color-line: #e8ecea;
+  --color-brand: #3fb8a3;
+  --color-brand-deep: #2a8f7e;
+  --color-brand-soft: #d6f1ec;
+  --color-accent: #e07b72;
+
+  --radius-card: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(20 40 40 / 0.04), 0 4px 16px rgb(20 40 40 / 0.05);
+  --shadow-float: 0 6px 24px rgb(20 60 60 / 0.18), 0 2px 6px rgb(20 60 60 / 0.12);
+}
+
+:root {
+  --nav-h: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none; /* we implement our own pull-to-refresh */
+}
+
+body {
+  min-height: 100dvh;
+}
+
+/* iOS: stop zoom-on-focus by keeping form text >= 16px */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.pt-safe { padding-top: var(--safe-top); }
+.pb-safe { padding-bottom: var(--safe-bottom); }
+.px-safe { padding-left: var(--safe-left); padding-right: var(--safe-right); }
+
+/* Bottom padding so content clears the nav + FAB */
+.pb-nav {
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 88px);
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+.animate-pop { animation: pop 320ms cubic-bezier(.2,.9,.3,1.4); }
+
+@keyframes burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(.6); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+.animate-burst { animation: burst 600ms ease-out forwards; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise { animation: rise 220ms ease-out both; }
+
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+.slide-next { animation: slide-in-right 200ms ease-out both; }
+.slide-prev { animation: slide-in-left 200ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+@utility field {
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-3 text-ink outline-none transition placeholder:text-ink-faint focus:border-brand focus:ring-4 focus:ring-brand/15;
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition active:scale-[.98] disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand text-white shadow-sm hover:bg-brand-deep;
+}
+@utility btn-ghost {
+  @apply btn bg-white text-ink ring-1 ring-line hover:bg-canvas;
+}
+@utility btn-danger {
+  @apply btn bg-rose-50 text-rose-700 ring-1 ring-rose-200;
+}
+@utility card {
+  @apply rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)];
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-soft;
+}

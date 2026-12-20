@@ -1,0 +1,292 @@
+// Duo — shared life organizer for two.
+// Conventions:
+//  * Every content row belongs to exactly one Household (the couple's workspace).
+//  * `assigneeIds` empty  => shared ("Both"); otherwise the user ids it belongs to.
+//  * `isDemo` rows are seeded sample content and can be wiped with "Clear demo data".
+//  * Calendar day-only values (meals, task due dates) are stored as "YYYY-MM-DD"
+//    strings so they never drift across time zones.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Household {
+  id         String   @id @default(cuid())
+  name       String
+  inviteCode String   @unique
+  latitude   Float?
+  longitude  Float?
+  createdAt  DateTime @default(now())
+
+  members          User[]
+  events           Event[]
+  tasks            Task[]
+  rewards          Reward[]
+  meals            Meal[]
+  lists            List[]
+  photos           Photo[]
+  calendarAccounts CalendarAccount[]
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  color        String     @default("sky") // palette key, see src/lib/colors.ts
+  householdId  String?
+  household    Household? @relation(fields: [householdId], references: [id], onDelete: SetNull)
+  createdAt    DateTime   @default(now())
+
+  sessions         Session[]
+  pushSubs         PushSubscription[]
+  calendarAccounts CalendarAccount[]
+  completions      TaskCompletion[]
+  redemptions      RewardRedemption[]
+  photos           Photo[]
+}
+
+model Session {
+  id        String   @id // sha256 of the cookie token; the raw token never touches the DB
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum EventSource {
+  LOCAL
+  GOOGLE
+  ICS
+}
+
+model Event {
+  id          String      @id @default(cuid())
+  householdId String
+  household   Household   @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  title       String
+  notes       String?
+  location    String?
+  start       DateTime
+  end         DateTime
+  allDay      Boolean     @default(false) // all-day: start/end are UTC midnights, end exclusive
+  color       String? // overrides the assignee color
+  assigneeIds String[]    @default([])
+  rrule       String? // RFC 5545 RRULE for local recurring events
+  source      EventSource @default(LOCAL)
+  externalId  String? // provider event id (Google event id / ICS UID)
+  accountId   String?
+  account     CalendarAccount? @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdById String?
+  reminderSentAt DateTime?
+  isDemo      Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([householdId, start])
+}
+
+enum CalendarProvider {
+  GOOGLE
+  APPLE
+  OUTLOOK
+  YAHOO
+  ICS_URL
+}
+
+// One connected external calendar. Tokens are AES-256-GCM encrypted and are
+// only ever read server-side.
+model CalendarAccount {
+  id              String           @id @default(cuid())
+  householdId     String
+  household       Household        @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider        CalendarProvider
+  accountEmail    String?
+  calendarId      String           @default("primary")
+  accessTokenEnc  String?
+  refreshTokenEnc String?
+  tokenExpiresAt  DateTime?
+  syncToken       String?
+  watchChannelId  String?          @unique
+  watchResourceId String?
+  watchToken      String?
+  watchExpiresAt  DateTime?
+  lastSyncedAt    DateTime?
+  lastError       String?
+  createdAt       DateTime         @default(now())
+
+  events Event[]
+
+  @@unique([userId, provider, calendarId])
+}
+
+enum Recurrence {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  householdId String
+  household   Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  title       String
+  notes       String?
+  emoji       String?
+  assigneeIds String[]   @default([])
+  dueDate     String? // YYYY-MM-DD
+  recurrence  Recurrence @default(NONE)
+  points      Int        @default(0)
+  completedAt DateTime? // only for non-recurring tasks
+  completedById String?
+  createdById String?
+  isDemo      Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  completions TaskCompletion[]
+
+  @@index([householdId])
+}
+
+// Ledger of completions; drives the Rewards points balance and chore history.
+model TaskCompletion {
+  id          String   @id @default(cuid())
+  taskId      String
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  points      Int
+  dueDate     String? // which occurrence was completed
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Reward {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  title       String
+  emoji       String    @default("🎁")
+  cost        Int
+  isDemo      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  redemptions RewardRedemption[]
+}
+
+model RewardRedemption {
+  id        String   @id @default(cuid())
+  rewardId  String
+  reward    Reward   @relation(fields: [rewardId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cost      Int
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum MealSlot {
+  BREAKFAST
+  LUNCH
+  DINNER
+}
+
+model Meal {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  date        String // YYYY-MM-DD
+  slot        MealSlot  @default(DINNER)
+  title       String
+  notes       String?
+  recipeUrl   String?
+  ingredients String[]  @default([])
+  cookId      String?
+  isDemo      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([householdId, date])
+}
+
+enum ListKind {
+  GROCERY
+  TODO
+  OTHER
+}
+
+model List {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name        String
+  emoji       String    @default("📝")
+  kind        ListKind  @default(OTHER)
+  sortOrder   Int       @default(0)
+  isDemo      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  items ListItem[]
+}
+
+model ListItem {
+  id           String    @id @default(cuid())
+  listId       String
+  list         List      @relation(fields: [listId], references: [id], onDelete: Cascade)
+  text         String
+  quantity     String?
+  checked      Boolean   @default(false)
+  checkedById  String?
+  checkedAt    DateTime?
+  sourceMealId String?
+  createdById  String?
+  isDemo       Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([listId])
+}
+
+model Photo {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  uploaderId  String
+  uploader    User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  storageKey  String // "<file>" in UPLOAD_DIR, or "demo:<n>" for generated demo art
+  mimeType    String    @default("image/jpeg")
+  width       Int?
+  height      Int?
+  caption     String?
+  takenOn     String? // YYYY-MM-DD
+  isMilestone Boolean   @default(false)
+  isDemo      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  @@index([householdId, createdAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+}
