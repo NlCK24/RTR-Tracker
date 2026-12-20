@@ -5,6 +5,7 @@ import { JoinIn } from "@/lib/schemas";
 import { publish } from "@/lib/realtime";
 import { pushToPartners } from "@/lib/push";
 import { COLOR_KEYS } from "@/lib/colors";
+import { clientIp, rateLimited } from "@/lib/ratelimit";
 
 const MAX_MEMBERS = 2; // it's a couples app — bump if you want roommates/kids
 
@@ -12,6 +13,7 @@ export const POST = handle(async (req: Request) => {
   const user = await currentUser();
   if (!user) throw new HttpError(401, "Not signed in");
   if (user.householdId) throw new HttpError(409, "You're already in a household.");
+  if (rateLimited(`join:${clientIp(req)}`, 10, 15 * 60_000)) throw new HttpError(429, "Too many tries. Wait a few minutes.");
   const { code } = await parse(req, JoinIn);
   const hh = await db.household.findUnique({ where: { inviteCode: code }, include: { members: true } });
   if (!hh) throw new HttpError(404, "That invite code didn't match a household.");

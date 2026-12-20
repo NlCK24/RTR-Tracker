@@ -11,13 +11,15 @@ export const SignupIn = z.object({
 export const LoginIn = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1) });
 
 const tzOffset = z.number().int().min(-840).max(840).optional();
-export const HouseholdIn = z.object({ name: z.string().trim().min(1).max(60), withDemo: z.boolean().default(true), tzOffset });
+const timezone = z.string().max(64).regex(/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/).optional();
+export const HouseholdIn = z.object({ name: z.string().trim().min(1).max(60), withDemo: z.boolean().default(true), tzOffset, timezone });
 export const DemoIn = z.object({ tzOffset });
 export const JoinIn = z.object({ code: z.string().trim().toUpperCase().min(4).max(12) });
 export const HouseholdPatch = z.object({
   name: z.string().trim().min(1).max(60).optional(),
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),
+  timezone,
 });
 export const MePatch = z.object({ name: z.string().trim().min(1).max(40).optional(), color: z.string().max(20).optional() });
 

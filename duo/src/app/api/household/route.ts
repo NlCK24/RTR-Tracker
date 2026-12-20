@@ -11,8 +11,8 @@ export const POST = handle(async (req: Request) => {
   const user = await currentUser();
   if (!user) throw new HttpError(401, "Not signed in");
   if (user.householdId) throw new HttpError(409, "You're already in a household.");
-  const { name, withDemo, tzOffset } = await parse(req, HouseholdIn);
-  const hh = await db.household.create({ data: { name, inviteCode: inviteCode(), members: { connect: { id: user.id } } } });
+  const { name, withDemo, tzOffset, timezone } = await parse(req, HouseholdIn);
+  const hh = await db.household.create({ data: { name, timezone, inviteCode: inviteCode(), members: { connect: { id: user.id } } } });
   if (withDemo) await seedDemo(db, hh.id, { me: user.id, partner: null }, tzOffset);
   return { ok: true, inviteCode: hh.inviteCode };
 });

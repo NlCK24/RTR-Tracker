@@ -2,7 +2,7 @@
 export type Member = { id: string; name: string; color: string };
 export type Me = {
   user: { id: string; name: string; email: string; color: string };
-  household: { id: string; name: string; inviteCode: string; latitude: number | null; longitude: number | null; hasDemo: boolean } | null;
+  household: { id: string; name: string; inviteCode: string; latitude: number | null; longitude: number | null; timezone: string | null; hasDemo: boolean } | null;
   members: Member[];
 };
 export type CalEvent = {

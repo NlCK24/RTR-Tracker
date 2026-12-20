@@ -11,9 +11,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model Household {
@@ -22,6 +21,8 @@ model Household {
   inviteCode String   @unique
   latitude   Float?
   longitude  Float?
+  timezone   String? // IANA zone from the phones, e.g. "America/New_York" (reminder/digest timing)
+  digestSentOn String? // YYYY-MM-DD (household-local) of the last morning chore digest
   createdAt  DateTime @default(now())
 
   members          User[]
@@ -72,7 +73,7 @@ model Event {
   assigneeIds String[]    @default([])
   rrule       String? // RFC 5545 RRULE for local recurring events
   createdById String?
-  reminderSentAt DateTime?
+  reminderSentAt DateTime? // start time of the last occurrence a reminder was sent for
   isDemo      Boolean     @default(false)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
@@ -218,5 +219,12 @@ model PushSubscription {
   endpoint  String   @unique
   p256dh    String
   auth      String
+  createdAt DateTime @default(now())
+}
+
+// Server-generated settings (e.g. Web Push VAPID keys created on first boot).
+model AppConfig {
+  key       String   @id
+  value     String
   createdAt DateTime @default(now())
 }

@@ -12,6 +12,7 @@ import { CreateSheets } from "./CreateSheets";
 import { Sidekick } from "./Sidekick";
 import { PullToRefresh } from "./PullToRefresh";
 import { registerServiceWorker } from "@/lib/client/pwa";
+import { api } from "@/lib/client/api";
 import { applyTheme, watchSystemTheme } from "@/lib/client/theme";
 import { InstallBanner } from "./InstallBanner";
 
@@ -140,7 +141,17 @@ function Fab() {
   );
 }
 
+/** Record the phone's time zone on the household (reminders + 8am digest use it). */
+function useHouseholdTimezone() {
+  const { me } = useApp();
+  useEffect(() => {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (me.household && !me.household.timezone && tz) api("/api/household", { method: "PATCH", json: { timezone: tz } }).catch(() => {});
+  }, [me.household]);
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
+  useHouseholdTimezone();
   useEffect(() => {
     registerServiceWorker();
     applyTheme();

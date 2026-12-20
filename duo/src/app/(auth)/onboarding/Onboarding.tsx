@@ -18,7 +18,7 @@ export function Onboarding({ name, code: initialCode }: { name: string; code: st
     setErr(null);
     setBusy(true);
     try {
-      if (tab === "create") await api("/api/household", { method: "POST", json: { name: hh.trim(), withDemo, tzOffset: new Date().getTimezoneOffset() } });
+      if (tab === "create") await api("/api/household", { method: "POST", json: { name: hh.trim(), withDemo, tzOffset: new Date().getTimezoneOffset(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } });
       else await api("/api/household/join", { method: "POST", json: { code } });
       router.replace(tab === "create" ? "/more?invite=1" : "/calendar");
       router.refresh();

@@ -10,11 +10,10 @@ Calendar · Tasks · Meals · Lists · More (Rewards, pairing, notifications, ap
 
 ```bash
 cd duo
-cp .env.example .env            # then fill in the blanks (see below)
-npm run vapid                   # -> NEXT_PUBLIC_VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY
+cp .env.example .env            # defaults work with the docker-compose database
 docker compose up -d            # Postgres 16 on :5432 (or point DATABASE_URL at your own)
 npm install
-npm run db:push                 # create tables (use db:migrate once you start versioning)
+npm run db:deploy               # apply migrations (`npm run db:migrate` after schema changes)
 npm run db:seed                 # optional: demo couple alex@demo.duo / sam@demo.duo, password demo1234
 npm run dev                     # http://localhost:3000
 ```
@@ -25,7 +24,7 @@ Open it in your phone-sized browser window, or on your phone over your LAN. Serv
 
 ## Put it on your iPhones
 
-1. Deploy somewhere with HTTPS (see *Deploy*).
+1. Deploy it (see [DEPLOY.md](./DEPLOY.md)).
 2. On each iPhone, open the site in **Safari** → Share → **Add to Home Screen**. The app shows a reminder banner until you do.
 3. Open Duo from the Home Screen icon, then turn on **More → Notifications**. iOS only allows Web Push for installed web apps, on iOS 16.4 or later.
 
@@ -42,35 +41,24 @@ What makes it feel native on iPhone:
 - All colors are CSS variables (`src/app/globals.css`). The pastel event colors become muted jewel tones in dark mode.
 - To add a color, add its light and dark values there and a key in `src/lib/colors.ts`.
 
-## Environment
-
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | Postgres connection used by Prisma |
-| `DIRECT_URL` | Non‑pooled connection. Used for migrations and the realtime sync connection (`LISTEN`). Must not be PgBouncer in transaction mode. |
-| `APP_URL` | Public origin, e.g. `https://duo.example.com` |
-| `CRON_SECRET` | Bearer secret for `POST /api/cron/reminders` |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web Push keys (`npm run vapid`) |
-
-### Reminders and digests (cron)
-
-Call the endpoint every ~5 minutes from Vercel Cron, a GitHub Actions schedule or crontab:
-
-```bash
-curl -X POST -H "authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/reminders"
-```
-
-It pushes a reminder about 15 minutes before timed events and sends a morning chore digest at 8am server time.
-
 ## Deploy
 
-Any **long-running Node host** works best (Railway, Render, Fly.io, a VPS), with managed Postgres (Neon, Supabase, RDS…):
+**Follow [DEPLOY.md](./DEPLOY.md).** It's a click-by-click Railway checklist, about 15 minutes. The only setting you provide is the database link.
 
-```bash
-npm ci && npm run build && npm run db:deploy && npm start
-```
+`npm run start:prod` applies database migrations, then starts the server. What the server does by itself:
+- **Notification keys:** if `VAPID_*` isn't set, it generates a key pair on first boot and stores it in the database (`AppConfig`).
+- **Reminders:** a built-in scheduler (`src/scheduler.ts`, started from `src/instrumentation.ts`) runs every minute. It sends a reminder 15 minutes before timed events (repeating ones included) and an 8am chore digest in your household's time zone, which the phones report automatically. A Postgres advisory lock plus per-send bookkeeping mean nothing goes out twice.
+- **Health check:** `GET /api/health` checks the database connection.
 
-- On serverless hosts (e.g. Vercel), the SSE stream is cut at the function's time limit. `EventSource` reconnects on its own, and the app refetches when it returns to the foreground, so it still works.
+## Environment
+
+| Variable | Needed? | Purpose |
+|---|---|---|
+| `DATABASE_URL` | **yes** | Postgres. On Railway: `${{Postgres.DATABASE_URL}}` |
+| `DIRECT_URL` | no | Non-pooled URL for the realtime `LISTEN` connection, only if `DATABASE_URL` goes through PgBouncer |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | no | Pin your own Web Push keys (`npm run vapid`). Otherwise they're generated on first boot. |
+| `APP_URL` | no | Public URL. Defaults to `https://$RAILWAY_PUBLIC_DOMAIN`. |
+| `CRON_SECRET`, `DISABLE_SCHEDULER` | no | For hosts without a long-running process: disable the built-in scheduler and call `POST /api/cron/reminders` with `Authorization: Bearer $CRON_SECRET` instead |
 
 ## Architecture
 

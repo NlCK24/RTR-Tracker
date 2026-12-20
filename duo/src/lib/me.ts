@@ -13,7 +13,7 @@ export async function loadMe(user: User) {
   ]);
   return {
     user: pub,
-    household: household && { id: household.id, name: household.name, inviteCode: household.inviteCode, latitude: household.latitude, longitude: household.longitude, hasDemo: demo },
+    household: household && { id: household.id, name: household.name, inviteCode: household.inviteCode, latitude: household.latitude, longitude: household.longitude, timezone: household.timezone, hasDemo: demo },
     members,
   };
 }

@@ -30,8 +30,8 @@ function b64ToUint8(b64: string) {
 /** Ask permission, subscribe, and register the subscription with the server. */
 export async function enablePush(): Promise<"granted" | "denied" | "unsupported" | "needs-install"> {
   if (!pushSupported()) return isIOS() && !isStandalone() ? "needs-install" : "unsupported";
-  const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-  if (!key) throw new Error("Push isn't configured on the server (VAPID keys).");
+  const { key } = (await fetch("/api/push/key").then((r) => r.json())) as { key: string };
+  if (!key) throw new Error("Notifications aren't set up on the server yet (VAPID keys).");
   const perm = await Notification.requestPermission();
   if (perm !== "granted") return "denied";
   const reg = (await navigator.serviceWorker.getRegistration()) ?? (await navigator.serviceWorker.register("/sw.js"));

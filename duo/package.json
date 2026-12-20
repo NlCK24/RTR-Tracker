@@ -14,7 +14,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "vapid": "web-push generate-vapid-keys"
+    "vapid": "web-push generate-vapid-keys",
+    "postinstall": "prisma generate",
+    "start:prod": "prisma migrate deploy && next start -H 0.0.0.0"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -45,5 +47,8 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20 <23"
   }
 }
