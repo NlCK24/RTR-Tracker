@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vault Terminal preview</title>
+<meta name="claude:search" content="Clickable preview of a dark, Bloomberg-style command center for a sealed trading card portfolio (Pokémon, Topps, Marvel). Shows a KPI strip, sell and trim queue, heatmap, portfolio chart, daily brief, and a page per product with moving averages, break-even line and marketplace fee simulator. All prices are simulated. Also: collectibles tracker, card investment dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0c0f;--p:#111419;--p2:#181c23;--ln:#242a33;--ink:#eceff3;--mut:#9aa4b2;
+--up:#34c792;--dn:#f4656b;--am:#e9ac3f;--blue:#3987e5;--org:#d95926;--vio:#199e70;--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--p2);border:1px solid var(--ln);border-radius:6px;min-height:40px;padding:0 14px}
+button:hover{border-color:#465061}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pri{background:var(--ink);color:#0a0c0f;border-color:var(--ink);font-weight:600}
+h1,h2,h3,p{margin:0}h2{font-size:16px;font-weight:600}h3{font-size:14px;font-weight:600}
+.n,td.r{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.m{color:var(--mut)}.s{font-size:13px}.up{color:var(--up)}.dn{color:var(--dn)}
+.wrap{max-width:1480px;margin:auto;padding:0 max(16px,1.6vw)}
+header{border-bottom:1px solid var(--ln);background:var(--bg);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:8px;height:58px}
+.logo{font:600 16px var(--mono);letter-spacing:-.02em;background:none;border:0;padding:0;white-space:nowrap}
+header nav{display:flex;gap:2px;margin:0 auto 0 18px}
+header nav button{background:none;border-color:transparent;color:var(--mut)}
+header nav button[aria-current=page]{color:var(--ink);background:var(--p2)}
+.demo{color:var(--mut);font-size:13px;padding:9px 0}
+.kpi{display:grid;grid-template-columns:1.35fr 1fr 1.25fr repeat(3,.85fr) .9fr;border:1px solid var(--ln);border-radius:8px;background:var(--p);overflow:hidden}
+.kpi>div{padding:13px 16px;border-left:1px solid var(--ln);margin-left:-1px;display:flex;flex-direction:column;justify-content:space-between}
+.kpi b{font:500 21px/1.35 var(--mono);letter-spacing:-.04em;white-space:nowrap}
+.kpi>div:first-child b,.kpi .hero b{font-size:27px}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(330px,1fr);gap:12px;margin-top:12px}
+.pan{background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:16px}
+.hd{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}.hd .sp{margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:none;color:var(--mut);padding:0 12px;min-height:36px;font-family:var(--mono);font-size:13px}
+.seg button[aria-pressed=true]{background:var(--p2);color:var(--ink)}
+.sig{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.sig svg{width:11px;height:11px;flex:none}
+.SELL,.UNDER{color:var(--dn)}.TRIM,.REPRINT{color:var(--am)}.LTH,.DIP{color:var(--up)}.FLIP{color:#7db4f5}.HOLD{color:var(--mut)}
+.rad{display:grid;width:100%;text-align:left;gap:3px;padding:12px 0;background:none;border:0;border-top:1px solid var(--ln);border-radius:0;height:auto}
+.rad:hover h3,tr:hover .name{text-decoration:underline;text-underline-offset:3px}
+.rad .t{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}.rad .t .n{margin-left:auto}
+.brief ol{margin:0;padding:0;list-style:none}.brief li{padding:11px 0;border-top:1px solid var(--ln)}.brief li b{display:block;font-size:14px}
+.brief li:last-child b{color:var(--am)}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cat{display:flex;flex-direction:column;gap:2px;min-height:250px}
+.cat header{all:unset;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:13px;padding-bottom:6px}
+.tile{border:0;border-radius:4px;color:#fff;text-align:left;padding:10px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px;overflow:hidden;font-size:13px;line-height:1.3;min-height:86px}
+.tile b{font:500 19px var(--mono);letter-spacing:-.04em}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--mut);font-size:13px;text-align:left;padding:7px 10px;white-space:nowrap}
+td{padding:11px 10px;border-top:1px solid var(--ln);white-space:nowrap}td.name{white-space:normal;min-width:170px}
+.r{text-align:right!important}tr[data-act]{cursor:pointer}td .link{all:unset;cursor:pointer;font-weight:500}td .link:focus-visible{outline:2px solid var(--blue)}
+.pan:has(>.chart){display:flex;flex-direction:column}.chart{flex:1 0 270px;position:relative;touch-action:pan-y}.chart svg{display:block;width:100%;overflow:visible}.chart text{font:12px var(--mono);fill:var(--mut)}
+.tip{position:absolute;top:4px;pointer-events:none;background:#1d222b;border:1px solid #394352;border-radius:6px;padding:8px 10px;font:12px/1.6 var(--mono);white-space:nowrap;display:none;z-index:2}
+.tip i,.leg i{display:inline-block;width:14px;height:0;border-top:2px solid;margin-right:6px;vertical-align:middle}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut);margin-top:8px}
+.top{display:flex;gap:12px 24px;align-items:flex-end;flex-wrap:wrap;padding:12px 0 14px}.top h1{font-size:clamp(21px,2.6vw,30px);line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.top .px{font:500 30px/1.1 var(--mono);letter-spacing:-.05em}
+.acts{display:flex;gap:8px;margin-left:auto}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:14px 16px}.kv b{display:block;font:500 16px var(--mono);letter-spacing:-.03em}
+.why{border:1px solid var(--ln);border-radius:8px;padding:12px 16px;background:var(--p);display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center}
+.chs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chs button{display:grid;text-align:left;padding:8px 12px;height:auto;gap:0;font-size:13px}.chs button b{font:500 17px var(--mono)}
+.chs button[aria-pressed=true],.pick button[aria-pressed=true]{border-color:var(--ink);background:#222832}
+label.f{display:block;margin-top:14px;font-size:14px}label.f span{display:flex;justify-content:space-between;gap:10px}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--ink);background:none}
+input[type=number],select{width:100%;height:44px;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:0 12px;font-size:16px;margin-top:4px;font-family:var(--mono)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--up);flex:none}
+.net{display:flex;justify-content:space-between;align-items:end;border-top:1px solid var(--ln);margin-top:12px;padding-top:12px}.net b{font:500 28px/1.2 var(--mono);letter-spacing:-.05em}
+.row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:14px}
+dialog{border:1px solid var(--ln);background:var(--p);color:var(--ink);padding:20px;border-radius:12px;width:min(480px,calc(100vw - 24px));max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#000a}
+#drawer{margin:0 0 0 auto;height:100dvh;max-height:none;border-radius:0;border-width:0 0 0 1px;width:min(420px,100vw)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.pick button{text-align:left;font-size:13px;line-height:1.3;padding:8px 10px;min-height:52px}
+.step{display:grid;grid-template-columns:48px 1fr 48px;gap:6px;margin-top:4px}.step input{margin:0;text-align:center}.step button{height:44px;font-size:20px;padding:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:0;border-top:1px solid var(--ln);padding:16px 0 4px;margin:18px 0 0}legend{font-weight:600;padding:0 10px 0 0}
+.chk{display:flex;gap:12px;align-items:center;padding:9px 0}
+.msg{border-top:1px solid var(--ln);padding:12px 0;font-size:14px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#0a0c0f;border-radius:8px;padding:8px 8px 8px 16px;display:none;gap:14px;align-items:center;z-index:20;width:max-content;max-width:calc(100vw - 24px);font-size:14px}
+#toast button{background:#0a0c0f;color:#fff;border:0}
+.empty{text-align:center;padding:12vh 16px}.empty p{max-width:46ch;margin:8px auto 20px;color:var(--mut)}
+#tabs{display:none}main{padding-bottom:40px}
+@media(max-width:1080px){.kpi{grid-template-columns:repeat(6,minmax(0,1fr))}.kpi>div{grid-column:span 3;order:1;border-top:1px solid var(--ln);margin-top:-1px}.kpi>.v{order:0}.kpi>.hero{order:0}.kpi>.ch{grid-column:span 2;order:2}.hx{display:none}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.home .rd{order:-2}.home .brief{order:-1}}
+@media(max-width:680px){
+header nav,header .pri{display:none}header .logo{margin-right:auto}
+.kpi>div{padding:10px 12px}.kpi b{font-size:17px}.kpi>div:first-child b,.kpi .hero b{font-size:22px}
+.pan{padding:14px 12px}.hm{display:none}td,th{padding-inline:5px}td.name{min-width:0}table{font-size:13px}td .sig{font-size:12px}
+.cats{gap:5px}.tile{padding:8px 6px;font-size:12px}.tile b{font-size:15px}.cat header{font-size:12px;flex-direction:column;gap:0}
+.acts{width:100%}.acts button{flex:1}
+main{padding-bottom:100px}#toast{bottom:86px}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;background:var(--p);border-top:1px solid var(--ln);z-index:6;padding:6px 8px 10px;gap:6px}
+#tabs button{background:none;border:0;color:var(--mut);font-size:13px;min-height:46px;padding:0}#tabs [aria-current=page]{color:var(--ink);font-weight:600}#tabs .pri{background:var(--ink);color:#0a0c0f}
+#log{margin:auto auto 0;width:100vw;max-width:none;border-radius:14px 14px 0 0}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<button class="logo" data-act="go" data-to="home">VAULT TERMINAL</button>
+<nav aria-label="Main"><button data-act="go" data-to="home">Terminal</button><button data-act="go" data-to="holdings">Holdings</button><button data-act="go" data-to="activity">Activity</button></nav>
+<button data-act="settings">Settings</button><button class="pri" data-act="log">Log pickup</button>
+</div></header>
+<div class="wrap"><p class="demo">Demo data: every price, comp and purchase here is simulated, as of Dec 24, 2026.</p><main id="app"></main></div>
+<nav id="tabs" aria-label="Mobile"><button data-act="go" data-to="home">Terminal</button><button data-act="go" data-to="holdings">Holdings</button><button data-act="go" data-to="activity">Activity</button><button class="pri" data-act="log">+ Log</button></nav>
+<dialog id="log" aria-label="Log a purchase or sale"></dialog>
+<dialog id="drawer" aria-label="Settings"></dialog>
+<div id="toast" role="status"><span></span><button data-act="undo">Undo</button></div>
+<script>
+{
+/* ---------- demo catalog. a = [day, price] anchors; day 179 = Dec 24 2026 ---------- */
+const END=179, DAY=864e5, T0=new Date(2026,11,24);
+const SKUS=[
+{id:'pe-etb',name:'Prismatic Evolutions Elite Trainer Box',sh:'Prismatic ETB',cat:'Pokémon',msrp:54.99,rel:-520,oop:0,reprint:'High',tcg:1,src:'TCGCSV',comps:64,spread:7,a:[[0,84],[60,92],[120,117],[155,116],[179,112]],vol:.011,why:'restocks keep landing at retail while asks soften'},
+{id:'sv151-upc',name:'Scarlet & Violet 151 Ultra-Premium Collection',sh:'151 UPC',cat:'Pokémon',msrp:119.99,rel:-990,oop:1,reprint:'Low',tcg:1,target:200,src:'TCGCSV',comps:41,spread:9,a:[[0,232],[90,296],[150,372],[163,368],[179,328]],vol:.01,why:'a pullback after a long climb, with sealed supply still thin'},
+{id:'tcu-mega',name:'2026 Topps Chrome Update Mega Box',sh:'Chrome Update Mega',cat:'Topps / Sports',msrp:59.99,rel:143,oop:0,reprint:'Med',src:'eBay sold comps',comps:11,spread:22,start:84,a:[[84,84],[125,96],[145,119],[160,105],[179,97]],vol:.022,why:'release-week premium is fading as more boxes ship'},
+{id:'ts2-hobby',name:'2026 Topps Series 2 Hobby Box',sh:'Series 2 Hobby',cat:'Topps / Sports',msrp:109.99,rel:-12,oop:0,reprint:'Med',src:'eBay sold comps',comps:52,spread:8,a:[[0,126],[50,113],[110,101],[179,97]],vol:.012,why:'supply is ample and there is no breakout rookie chase'},
+{id:'dp-chrome',name:'2025 Topps Chrome Deadpool Hobby Box',sh:'Chrome Deadpool',cat:'Marvel',msrp:129.99,rel:-480,oop:1,reprint:'Low',src:'eBay sold comps',comps:19,spread:14,a:[[0,165],[120,194],[160,212],[171,226],[176,276],[179,301]],vol:.013,why:'a burst of sold comps well above the recent range'},
+{id:'mtg-spm',name:"MTG Marvel's Spider-Man Collector Booster Box",sh:'Spider-Man Collector',cat:'Marvel',msrp:399.99,rel:-275,oop:0,reprint:'Med',tcg:1,src:'TCGCSV',comps:37,spread:8,a:[[0,470],[90,612],[150,802],[165,850],[179,784]],vol:.01,why:'momentum rolled over after an early-December peak'}];
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647-.5};
+for(const k of SKUS){let e=0;k.p=Array.from({length:END+1},(_,d)=>{
+ if(d<(k.start||0))return null;let i=k.a.findIndex(x=>x[0]>=d);const b=k.a[i],a=k.a[Math.max(0,i-1)];
+ const t=b[0]===a[0]?1:(d-a[0])/(b[0]-a[0]);e=e*.72+rnd()*k.vol*3.2;
+ return +((a[1]+(b[1]-a[1])*t)*(1+e*Math.min(1,(END-d)/3+.15))).toFixed(2)})}
+const by=Object.fromEntries(SKUS.map(k=>[k.id,k])),CATS=['Pokémon','Topps / Sports','Marvel'];
+const CH={ebay:{n:'eBay',fix:.4},whatnot:{n:'Whatnot',fix:.3},tcg:{n:'TCGplayer',fix:.3},cash:{n:'Local cash',fix:0,noship:1}};
+const DEF={target:60,ch:'ebay',fee:{ebay:13.25,whatnot:10.9,tcg:13.25,cash:0},ship:11.5,sup:1.75,spike:18,roll:5,trim:35,hype:60,dip:10,discord:true,telegram:false,mute:true};
+const B=(sku,qty,price,day)=>({t:'buy',sku,qty,price,day});
+const SEED=[B('sv151-upc',3,119.99,-300),B('mtg-spm',2,399.99,-90),B('dp-chrome',3,129.99,-40),B('ts2-hobby',4,109.99,12),B('pe-etb',5,54.99,20),B('pe-etb',3,54.99,75),B('tcu-mega',6,59.99,143),{t:'sell',sku:'sv151-upc',qty:1,price:371,day:150,ch:'ebay',fee:13.25,ship:13.25}];
+const clone=x=>JSON.parse(JSON.stringify(x)),KEY='vault-terminal-preview-1';
+let S=clone(DEF),TX=clone(SEED);
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o){S={...S,...o.S,fee:{...S.fee,...o.S.fee}};TX=o.TX}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,TX}))}catch{}};
+/* ---------- format ---------- */
+const $=(q,r=document)=>r.querySelector(q);
+const usd=(v,d=0)=>(v<0?'−$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(v,d=0)=>(v>=0?'+':'')+usd(v,d),pc=(v,d=1)=>v==null?'n/a':(v>=0?'+':'−')+Math.abs(v*100).toFixed(d)+'%';
+const cl=v=>v==null?'m':v>=0?'up':'dn',dt=(d,y)=>new Date(+T0+(d-END)*DAY+432e5).toLocaleDateString('en-US',{month:'short',day:'numeric',...(y?{year:'numeric'}:{})});
+/* ---------- profit math ---------- */
+const costs=ch=>({f:S.fee[ch]/100,fix:CH[ch].fix,ship:CH[ch].noship?0:S.ship,sup:CH[ch].noship?0:S.sup});
+const netU=(p,c)=>p*(1-c.f)-c.fix-c.ship-c.sup;
+const beP=(cost,c)=>(cost+c.fix+c.ship+c.sup)/(1-c.f);
+function pos(id,day=1e9){let lots=[],real=0;for(const x of TX){if(x.sku!==id||x.day>day)continue;
+ if(x.t==='buy')lots.push({q:x.qty,c:x.price,d:x.day});else{let q=x.qty,cost=0;while(q>0&&lots.length){const l=lots[0],u=Math.min(q,l.q);cost+=u*l.c;l.q-=u;q-=u;if(!l.q)lots.shift()}
+ x.pnl=x.qty*(x.price*(1-x.fee/100)-CH[x.ch].fix-x.ship)-cost;real+=x.pnl}}
+ const qty=lots.reduce((s,l)=>s+l.q,0),cost=lots.reduce((s,l)=>s+l.q*l.c,0);
+ return{qty,cost,avg:qty?cost/qty:0,days:qty?Math.max(1,lots.reduce((s,l)=>s+l.q*(END-Math.min(l.d,END)),0)/qty):0,real}}
+const ma=(p,n)=>p.map((_,i)=>{if(i<n-1)return null;let s=0;for(let j=i-n+1;j<=i;j++){if(p[j]==null)return null;s+=p[j]}return s/n});
+/* ---------- signals ---------- */
+const NAME={SELL:'SELL NOW',TRIM:'TRIM',FLIP:'SHORT-TERM FLIP',LTH:'LONG-TERM HOLD',UNDER:'UNDERWATER',HOLD:'HOLD',REPRINT:'REPRINT RISK',DIP:'BUY DIP'};
+const ICO={SELL:'M1 1h10v10H1z',TRIM:'M6 1l5.5 10H.5z',REPRINT:'M6 0l6 6-6 6-6-6z',FLIP:'M0 0l6 6-6 6zM6 0l6 6-6 6z',LTH:'M6 0a6 6 0 100 12A6 6 0 006 0z',DIP:'M.5 1h11L6 11z',UNDER:'M0 4.5h12v3H0z',HOLD:'M1 1h3.5v10H1zM7.5 1H11v10H7.5z'};
+const sig=k=>`<span class="sig ${k}"><svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="${ICO[k]}"/></svg>${NAME[k]}</span>`;
+function met(k){const P=pos(k.id),p=k.p,px=p[END],c=costs(S.ch==='tcg'&&!k.tcg?'ebay':S.ch),at=n=>p[END-n]==null?null:px/p[END-n]-1;
+ const m30=ma(p,30)[END],hi=Math.max(...p.slice(-90).filter(x=>x!=null)),u=netU(px,c),net=P.qty*u-P.cost,roi=P.cost?net/P.cost:0;
+ const rets=p.slice(-31).map((x,i,a)=>i?Math.log(x/a[i-1]):null).slice(1),mu=rets.reduce((a,b)=>a+b)/rets.length,vol=Math.sqrt(rets.reduce((a,b)=>a+(b-mu)**2,0)/(rets.length-1));
+ const M={k,...P,px,c,u,net,roi,be:beP(P.avg,c),c1:at(1),c7:at(7),c30:at(30),c90:at(90),val:P.qty*px,m30,over:px/m30-1,off:px/hi-1,vol,tgt:(k.target||S.target)/100,
+ drag:1-u/px,ann:P.days<30||roi<=-1?null:(1+roi)**(365/P.days)-1,conf:k.comps>=30&&k.spread<=10?'High':k.comps>=15&&k.spread<=18?'Med':'Low'};
+ const spike=M.over*100>=S.spike,roll=-M.off*100>=S.roll&&M.c7<0,gain=roi*100>=S.trim,age=END-k.rel;
+ const tp=pc(M.tgt,0).slice(1),drag=M.drag>=.25&&P.qty<=2;
+ if(roi<0)M.s='UNDER',M.why=`Needs ${usd(M.be,2)} to break even; market is ${pc(px/M.be-1).slice(1)} below that.`;
+ else if(roi>=M.tgt&&(spike||roll))M.s='SELL',M.why=`Net ROI ${pc(roi)} beats your ${tp} target and price is ${spike?pc(M.over).slice(1)+' above its 30-day average':pc(M.off).slice(1)+' below its 90-day high'}.`;
+ else if(gain&&(k.reprint==='High'||drag))M.s='TRIM',M.why=`Net ROI ${pc(roi)} with ${k.reprint==='High'?'high reprint risk':'fees and shipping eating '+pc(M.drag,0).slice(1)+' of the sale'}.`;
+ else if(age>=0&&age<=S.hype)M.s='FLIP',M.why=`Day ${age} of the ${S.hype}-day release window. 7-day move ${pc(M.c7)}.`;
+ else if(k.oop&&M.c90>0&&roi>.15)M.s='LTH',M.why=`Out of print, ${pc(M.c90)} over 90 days, below your ${tp} target for this item.`;
+ else M.s='HOLD',M.why=`In profit at ${pc(roi)} net, no exit rule triggered.`;
+ M.fl=[];if(k.reprint==='High')M.fl.push('REPRINT');if(M.s==='LTH'&&-M.off*100>=S.dip)M.fl.push('DIP');
+ const free=Math.ceil(P.cost/u);
+ M.act=M.s==='SELL'?`Sell ${P.qty===1?'it':'all '+P.qty} for about ${usd(P.qty*u)} net, ${sg(net)} profit.`:M.s==='TRIM'?(free<P.qty?`Sell ${free} of ${P.qty} to recover your full cost, keep ${P.qty-free} for free.`:`Sell ${Math.ceil(P.qty/2)} of ${P.qty} to lock in gains.`):M.fl.includes('DIP')?`Down ${pc(M.off).slice(1)} from its 90-day high while the 90-day trend is up.`:'';
+ return M}
+const all=()=>SKUS.map(met).filter(m=>m.qty>0);
+function tot(L){const s=f=>L.reduce((a,m)=>a+f(m),0),v=s(m=>m.val),c=s(m=>m.cost),n=s(m=>m.net),g=d=>{const X=L.filter(m=>m.k.p[END-d]!=null),q=X.reduce((a,m)=>a+m.qty*m.k.p[END-d],0),w=X.reduce((a,m)=>a+m.val,0);return[w-q,q?w/q-1:0]};return{v,c,n,roi:c?n/c:0,d1:g(1),d7:g(7),d30:g(30)}}
+/* ---------- chart ---------- */
+function chart(el,series,range,label){const from=range==='ALL'?0:END-range,W=(el.innerHTML='',el.clientWidth),H=Math.max(270,el.clientHeight),R=62,Bm=24,n=END-from;
+ let vals=series.flatMap(s=>s.v.slice(from)).filter(x=>x!=null),lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.09||1;lo=Math.max(0,lo-pad);hi+=pad;
+ const raw=(hi-lo)/5,mg=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].find(x=>x*mg>=raw)*mg,X=i=>(i-from)/n*(W-R),Y=v=>6+(1-(v-lo)/(hi-lo))*(H-Bm-6);
+ let g='';const last=series[0].v[END];for(let t=Math.ceil(lo/st)*st;t<=hi;t+=st)g+=`<line x1="0" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#20262f"/>`+(Math.abs(Y(t)-Y(last))>15?`<text x="${W-R+8}" y="${Y(t)+4}">${usd(t,st<1?1:0)}</text>`:'');
+ const tk=W<480?3:5;for(let j=0;j<tk;j++){const d=from+Math.round(n*j/(tk-1));g+=`<text x="${X(d)}" y="${H-5}" text-anchor="${j?j===tk-1?'end':'middle':'start'}">${dt(d)}</text>`}
+ for(const s of [...series].reverse()){let d='',pen=0;for(let i=from;i<=END;i++){const v=s.v[i];if(v==null){pen=0;continue}d+=(pen?s.step?`H${X(i).toFixed(1)}V`:'L'+X(i).toFixed(1)+' ':'M'+X(i).toFixed(1)+' ')+Y(v).toFixed(1);pen=1}
+  if(s.area){const f=s.v.findIndex((v,i)=>i>=from&&v!=null);g+=`<path d="${d}L${X(END)} ${H-Bm}L${X(f)} ${H-Bm}Z" fill="${s.c}" opacity=".08"/>`}
+  g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 5"':''}/>`}
+ g+=`<rect x="${W-R+3}" y="${Y(last)-10}" width="${R-3}" height="20" rx="3" fill="${series[0].c}"/><text x="${W-R+8}" y="${Y(last)+4}" style="fill:#0a0c0f;font-weight:600">${usd(last)}</text><g class="x"></g>`;
+ el.innerHTML=`<svg height="${H}" role="img" tabindex="0" aria-label="${label}. Use arrow keys to read values.">${g}</svg><div class="tip"></div>`;
+ const tip=$('.tip',el),x=$('.x',el),svg=$('svg',el);let cur=END;
+ const show=i=>{cur=i=Math.max(from,Math.min(END,i));x.innerHTML=`<line x1="${X(i)}" x2="${X(i)}" y1="0" y2="${H-Bm}" stroke="#5b6675"/>`+series.map(s=>s.v[i]==null?'':`<circle cx="${X(i)}" cy="${Y(s.v[i])}" r="4" fill="${s.c}" stroke="#111419" stroke-width="2"/>`).join('');
+  tip.innerHTML=dt(i,1)+series.map(s=>s.v[i]==null?'':`<br><i style="border-color:${s.c}"></i>${s.n} ${usd(s.v[i],2)}`).join('');tip.style.display='block';const w=tip.offsetWidth;tip.style.left=(X(i)+14+w>W-R?Math.max(0,X(i)-w-14):X(i)+14)+'px'},
+ hide=()=>{tip.style.display='none';x.innerHTML=''},mv=e=>show(from+Math.round((e.clientX-svg.getBoundingClientRect().left)/(W-R)*n));
+ svg.onpointermove=svg.onpointerdown=mv;svg.onpointerleave=hide;svg.onblur=hide;svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();show(cur+d)}}}
+const leg=s=>`<div class="leg">${s.map(x=>`<span><i style="border-color:${x.c};${x.dash?'border-top-style:dashed':''}"></i>${x.n}</span>`).join('')}</div>`;
+const segs=(act,cur,o)=>`<div class="seg sp">${o.map(([v,l])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${v==cur}">${l}</button>`).join('')}</div>`;
+const RG=[[7,'7D'],[30,'30D'],[90,'90D'],['ALL','ALL']];
+/* ---------- views ---------- */
+let view='home',sku=null,range=90,heat='c30',briefAt='7:04 AM',sim=null,undo=null;
+const folio=()=>{const v=[],c=[];for(let d=0;d<=END;d++){let a=0,b=0;for(const k of SKUS){const q=pos(k.id,d===END?1e9:d);if(q.qty){a+=q.qty*(k.p[d]??q.avg);b+=q.cost}}v.push(a||null);c.push(b||null)}return[{n:'Market value',c:'#eceff3',v,area:1},{n:'Cost basis',c:'#d95926',v:c,dash:1,step:1}]};
+const none=`<div class="empty"><h2>The vault is empty</h2><p>Log a retail pickup and it shows up here with break-even, net profit and a signal.</p><button class="pri" data-act="log">Log pickup</button> <button data-act="restore">Restore demo data</button></div>`;
+function table(L){return`<div class="scroll"><table><thead><tr><th>Product</th><th class="r hm">Qty</th><th class="r hm hx">Avg cost</th><th class="r">Market</th><th class="r hm hx">Break-even</th><th class="r hm">7d</th><th class="r">Net profit</th><th class="r hm">Net ROI</th><th class="r hm hx">Annualized</th><th class="hm hx">Comps</th><th>Signal</th></tr></thead><tbody>${L.map(m=>`<tr data-act="sku" data-id="${m.k.id}"><td class="name"><button class="link">${m.k.sh}</button><div class="m s hm">${m.k.cat}</div></td><td class="r hm">${m.qty}</td><td class="r hm hx">${usd(m.avg,2)}</td><td class="r">${usd(m.px,2)}</td><td class="r hm hx">${usd(m.be,2)}</td><td class="r hm ${cl(m.c7)}">${pc(m.c7)}</td><td class="r ${cl(m.net)}">${sg(m.net)}</td><td class="r hm ${cl(m.roi)}">${pc(m.roi)}</td><td class="r hm hx">${ann(m)}</td><td class="hm hx s">${m.conf}</td><td>${sig(m.s)}</td></tr>`).join('')}</tbody></table></div>`}
+const ann=m=>m.ann==null?'<span class="m" title="Held under 30 days on average">too early</span>':m.ann>9.99?'>999%':pc(m.ann,0);
+function brief(L){const mv=[...L].sort((a,b)=>Math.abs(b.qty*(b.px-b.k.p[END-7]))-Math.abs(a.qty*(a.px-a.k.p[END-7])))[0],T=tot(L),d=mv.qty*(mv.px-mv.k.p[END-7]);
+ const S1=L.filter(m=>m.s==='SELL').sort((a,b)=>b.over-a.over)[0],tr=L.find(m=>m.s==='TRIM'),risk=(tr&&tr!==S1&&tr)||L.filter(m=>m.s==='UNDER')[0]||L.filter(m=>m!==mv).sort((a,b)=>a.c7-b.c7)[0]||mv,top=S1||tr;
+ return[['What moved',`${mv.k.sh} moved ${pc(mv.c7)} in 7 days (${sg(d)}), the biggest swing in a portfolio that is ${sg(T.d7[0])} on the week. Driver: ${mv.k.why}.`],
+ ['What to watch',`${risk.k.sh} is ${pc(risk.c7)} on the week and ${pc(risk.off).slice(1)} below its 90-day high: ${risk.k.why}.`],
+ ['Do this today',top?`${top.k.sh}: ${top.act}${top.conf==='Low'?' Comps are thin, so check recent solds first.':''}`:'Nothing to sell. No exit rule is triggered.']]}
+function home(L){const T=tot(L),K=(l,b,c='',x='',h='')=>`<div class="${h}"><span class="m s">${l}</span><b class="${c}">${b}</b>${x?`<span class="n s ${c}">${x}</span>`:''}</div>`;
+ const Q=L.flatMap(m=>['SELL','TRIM'].includes(m.s)||m.fl.length?[m]:[]).sort((a,b)=>'SELL TRIM'.indexOf(b.s)<0?-1:'SELL TRIM'.indexOf(a.s)<0?1:'SELL TRIM'.indexOf(a.s)-'SELL TRIM'.indexOf(b.s)||b.over-a.over);
+ const mx={c1:.03,c7:.12,c30:.3,roi:.8}[heat],col=v=>v==null?'#3a414c':`color-mix(in oklab,${v>=0?'#0b7d57':'#b02a35'} ${Math.round(18+82*Math.min(1,Math.abs(v)/mx))}%,#3a414c)`;
+ return`<section class="kpi">${K('Portfolio value',usd(T.v),'','','v')}${K('Cost basis',usd(T.c),'','','w3')}${K('Unrealized net profit, after fees',sg(T.n),cl(T.n),'','hero')}${K('24h',pc(T.d1[1]),cl(T.d1[0]),sg(T.d1[0]),'ch')}${K('7d',pc(T.d7[1]),cl(T.d7[0]),sg(T.d7[0]),'ch')}${K('30d',pc(T.d30[1]),cl(T.d30[0]),sg(T.d30[0]),'ch')}${K('Portfolio ROI, net',pc(T.roi),cl(T.roi),'','w3')}</section>
+ <div class="grid home"><section class="pan"><div class="hd"><h2>Portfolio value</h2>${segs('range',range,RG)}</div><div class="chart" id="c1"></div>${leg([{n:'Market value',c:'#eceff3'},{n:'Cost basis (steps are purchases and sales)',c:'#d95926',dash:1}])}</section>
+ <section class="pan rd"><div class="hd"><h2>Action radar</h2><span class="m s sp">${Q.length} of ${L.length} items</span></div>${Q.map(m=>`<button class="rad" data-act="sku" data-id="${m.k.id}"><span class="t">${['SELL','TRIM'].includes(m.s)?sig(m.s):''}${m.fl.map(sig).join('')}<span class="n ${cl(m.net)}">${sg(m.net)}</span></span><h3>${m.k.sh}</h3><span class="s">${m.act||m.why}</span><span class="m s">${m.why===m.act?'':m.why} ${m.conf} comp confidence.</span></button>`).join('')||'<p class="m">All quiet. Nothing needs a decision.</p>'}</section>
+ <section class="pan"><div class="hd"><h2>Market heatmap</h2>${segs('heat',heat,[['c1','24h'],['c7','7d'],['c30','30d'],['roi','ROI']])}</div><div class="cats">${CATS.map(c=>{const X=L.filter(m=>m.k.cat===c);if(!X.length)return`<div class="cat"><header><span>${c}</span></header><p class="m s">No holdings</p></div>`;return`<div class="cat"><header><span>${c}</span><span class="n m">${usd(X.reduce((a,m)=>a+m.val,0))}</span></header>${X.map(m=>`<button class="tile" data-act="sku" data-id="${m.k.id}" style="flex:${m.val} 1 0;background:${col(m[heat])}"><span>${m.k.sh}</span><b>${pc(m[heat])}</b></button>`).join('')}</div>`}).join('')}</div><p class="m s" style="margin-top:8px">Tile height is market value. Color runs from crimson (down) through gray to emerald (up).</p></section>
+ <section class="pan brief"><div class="hd"><h2>AI daily brief</h2><span class="m s">${briefAt}</span><button class="sp" data-act="regen">Regenerate</button></div><ol>${brief(L).map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ol><p class="m s">Sample wording built from the numbers on this page. Phase 1 sends them to an LLM.</p></section></div>
+ <section class="pan" style="margin-top:12px"><div class="hd"><h2>Holdings</h2></div>${table(L)}</section>`}
+function skuView(m){const k=m.k;if(!sim||sim.id!==k.id)sim={id:k.id,ch:S.ch==='tcg'&&!k.tcg?'ebay':S.ch,p:m.px,fee:null,ship:S.ship};
+ const V=(l,b,c='')=>`<div><span class="m s">${l}</span><b class="${c}">${b}</b></div>`,held=m.qty>0;
+ return`<div class="top"><div><h1>${k.name}</h1><span class="m">${k.cat}, ${k.oop?'out of print':'in print'}, reprint risk ${k.reprint.toLowerCase()}</span></div><div><span class="px">${usd(m.px,2)}</span> <span class="n ${cl(m.c1)}" style="margin-left:6px">${pc(m.c1)} 24h</span></div><div class="acts"><button data-act="log" data-id="${k.id}" data-m="buy">Buy</button><button class="pri" data-act="log" data-id="${k.id}" data-m="sell" ${held?'':'disabled'}>Sell or trim</button></div></div>
+ ${held?`<div class="why">${sig(m.s)}${m.fl.map(sig).join('')}<span>${m.why} ${m.fl.includes('DIP')?m.act:m.act}</span></div>`:''}
+ <div class="grid"><section class="pan"><div class="hd"><h2>Price history</h2>${segs('range',range,RG)}</div><div class="chart" id="c2"></div><div id="lg"></div>${k.start?'<p class="m s">Tracking began Sep 20. The 90-day average starts once 90 snapshots exist.</p>':''}</section>
+ <section class="pan"><div class="hd"><h2>Fee simulator</h2><span class="m s sp">per unit</span></div><div class="chs" id="chs"></div>
+ <label class="f"><span>Sale price <b class="n" id="o-p"></b></span><input type="range" id="s-p" min="${Math.round(m.px*.4)}" max="${Math.round(m.px*1.8)}" step="1" value="${sim.p}"></label>
+ <label class="f"><span>Marketplace fee <b class="n" id="o-fee"></b></span><input type="range" id="s-fee" min="0" max="20" step="0.05" value="${sim.fee??S.fee[sim.ch]}"></label>
+ <label class="f"><span>Shipping you pay <b class="n" id="o-ship"></b></span><input type="range" id="s-ship" min="0" max="35" step="0.5" value="${sim.ship}"></label><div id="simout"></div></section></div>
+ <section class="pan" style="margin-top:12px"><div class="kv">${held?V('Quantity',m.qty)+V('Average cost',usd(m.avg,2))+V('Break-even',usd(m.be,2))+V('Net profit',sg(m.net),cl(m.net))+V('Net ROI',pc(m.roi),cl(m.roi))+V('Annualized ROI',ann(m))+V('Target ROI',pc(m.tgt,0).slice(1)):V('Quantity',0)}${V('7 days',pc(m.c7),cl(m.c7))}${V('30 days',pc(m.c30),cl(m.c30))}${V('90 days',pc(m.c90),cl(m.c90))}${V('From 90-day high',pc(m.off),cl(m.off))}${V('Daily volatility',(m.vol*100).toFixed(1)+'%')}${V('Comp confidence',m.conf)}</div></section>
+ <section class="pan" style="margin-top:12px"><div class="hd"><h2>Latest snapshots</h2><span class="m s">${k.comps} comps in 30 days, ${k.spread}% spread</span></div><table><thead><tr><th>Date</th><th class="r">Price</th><th class="r">Change</th><th class="r">Source</th></tr></thead><tbody>${[0,1,2,3,4,5,6].map(i=>{const d=END-i,c=k.p[d]/k.p[d-1]-1;return`<tr><td>${dt(d)}</td><td class="r">${usd(k.p[d],2)}</td><td class="r ${cl(c)}">${pc(c)}</td><td class="r m">${k.src}</td></tr>`}).join('')}</tbody></table></section>`}
+function drawSim(){const m=met(by[sku]),k=m.k,cash=CH[sim.ch].noship,c=costs(sim.ch);if(sim.fee!=null)c.f=sim.fee/100;if(!cash)c.ship=sim.ship;const cost=m.qty?m.avg:k.msrp,n=netU(sim.p,c),b=beP(cost,c);
+ $('#o-p').textContent=usd(sim.p);$('#o-fee').textContent=(c.f*100).toFixed(2)+'%';$('#o-ship').textContent=usd(c.ship,2);$('#s-ship').disabled=!!cash;
+ $('#chs').innerHTML=Object.entries(CH).map(([id,h])=>{const q=costs(id);if(!h.noship)q.ship=sim.ship;const off=id==='tcg'&&!k.tcg;return`<button data-act="ch" data-v="${id}" aria-pressed="${id===sim.ch}" ${off?'disabled':''}><span>${h.n}</span><b>${off?'not sold there':usd(netU(sim.p,q),2)}</b></button>`}).join('');
+ const R=(a,v)=>`<div class="row"><span class="m">${a}</span><span class="n">${v}</span></div>`;
+ $('#simout').innerHTML=`<div class="net"><span>You keep</span><b>${usd(n,2)}</b></div>${R('Fees',usd(-(sim.p*c.f+c.fix),2))}${R('Shipping and supplies',usd(-(c.ship+c.sup),2))}${R(m.qty?'Your cost':'Retail cost',usd(-cost,2))}<div class="row"><span>Profit</span><b class="n ${cl(n-cost)}">${sg(n-cost,2)} (${pc(n/cost-1)})</b></div>${R('Break-even price',usd(b,2))}`;
+ const s=[{n:'Price',c:'#eceff3',v:k.p,area:1},{n:'30-day avg',c:'#3987e5',v:ma(k.p,30)},{n:'90-day avg',c:'#199e70',v:ma(k.p,90)},{n:'Break-even',c:'#d95926',v:k.p.map(()=>b),dash:1}];
+ chart($('#c2'),s,range,'Price history for '+k.sh);$('#lg').innerHTML=leg(s)}
+function activity(L){SKUS.forEach(k=>pos(k.id));const real=TX.filter(x=>x.t==='sell').reduce((a,x)=>a+x.pnl,0),A=L.filter(m=>['SELL','TRIM'].includes(m.s)),on=[S.discord&&'Discord',S.telegram&&'Telegram'].filter(Boolean);
+ return`<div class="grid" style="margin-top:0"><section class="pan"><div class="hd"><h2>Purchases and sales</h2><span class="sp">Realized profit <b class="n ${cl(real)}">${sg(real,2)}</b></span></div><table><thead><tr><th>Date</th><th>Entry</th><th class="r">Each</th><th class="r">Realized</th></tr></thead><tbody>${TX.map((x,i)=>[x,i]).sort((a,b)=>b[0].day-a[0].day||b[1]-a[1]).map(([x])=>`<tr><td>${dt(Math.min(x.day,END),x.day<0)}</td><td class="name">${x.t==='buy'?'Bought':'Sold'} ${x.qty} ${by[x.sku].sh}${x.ch?' on '+CH[x.ch].n:''}</td><td class="r">${usd(x.price,2)}</td><td class="r ${x.t==='sell'?cl(x.pnl):'m'}">${x.t==='sell'?sg(x.pnl,2):'—'}</td></tr>`).join('')}</tbody></table></section>
+ <section class="pan"><div class="hd"><h2>Alert preview</h2><span class="m s sp">${on.length?'To '+on.join(' and '):'All channels off'}</span></div>${on.length?A.map(m=>`<div class="msg">${sig(m.s)}<h3>${m.k.sh}, ${usd(m.px,2)}</h3>${m.act} ${m.conf==='Low'&&S.mute?'<br><span class="m">Held back: comp confidence is low.</span>':''}<br><button data-act="sku" data-id="${m.k.id}" style="margin-top:8px">Open item</button></div>`).join('')||'<p class="m">No SELL NOW or TRIM signals.</p>':'<p class="m">Turn on a channel in Settings.</p>'}<p class="m s">Sent once, when a signal flips. Nothing is sent from this preview.</p></section></div>`}
+function render(top){const L=all(),el=$('#app');
+ document.querySelectorAll('nav [data-to]').forEach(b=>b.dataset.to===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(view==='sku'){el.innerHTML=skuView(met(by[sku]));drawSim()}
+ else if(view==='activity')el.innerHTML=TX.length?activity(L):none;
+ else if(!L.length)el.innerHTML=none;
+ else if(view==='holdings')el.innerHTML=`<section class="pan"><div class="hd"><h2>Holdings</h2><span class="m s">${L.reduce((a,m)=>a+m.qty,0)} sealed units, ${L.length} products</span></div>${table([...L].sort((a,b)=>b.net-a.net))}</section>`;
+ else{el.innerHTML=home(L);chart($('#c1'),folio(),range,'Portfolio value and cost basis')}
+ if(top)scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);if(h.startsWith('sku-')&&by[h.slice(4)]){view='sku';sku=h.slice(4);sim=null}else view=['holdings','activity'].includes(h)?h:'home';render(true)}
+const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
+/* ---------- log dialog ---------- */
+let D=null;const dlg=$('#log'),dr=$('#drawer');
+function openLog(id,m){D={m:m||'buy',id:id||'pe-etb',qty:1,ch:S.ch};setP();drawLog();if(!dlg.open)dlg.showModal()}
+const setP=()=>{D.price=D.m==='buy'?by[D.id].msrp:by[D.id].p[END];D.qty=1;if(D.ch==='tcg'&&!by[D.id].tcg)D.ch='ebay'};
+function drawLog(){const L=D.m==='sell'?all().map(m=>m.k):SKUS;if(L.length&&!L.includes(by[D.id])){D.id=L[0].id;setP()}const have=pos(D.id).qty;
+ dlg.innerHTML=`<div class="hd"><div class="seg"><button data-act="lm" data-v="buy" aria-pressed="${D.m==='buy'}">Buy</button><button data-act="lm" data-v="sell" aria-pressed="${D.m==='sell'}">Sell</button></div><button class="sp" data-act="close">Close</button></div>
+ ${L.length?`<div class="pick">${L.map(k=>`<button data-act="lk" data-v="${k.id}" aria-pressed="${k.id===D.id}">${k.sh}</button>`).join('')}</div>
+ <div class="two"><label class="f" for="l-q">Quantity${D.m==='sell'?` of ${have}`:''}<div class="step"><button data-act="q" data-v="-1" aria-label="One fewer">−</button><input id="l-q" type="number" inputmode="numeric" min="1" step="1" value="${D.qty}"><button data-act="q" data-v="1" aria-label="One more">+</button></div></label>
+ <label class="f">Price each<input id="l-p" type="number" inputmode="decimal" min="0.01" step="0.01" value="${D.price}"></label></div>
+ ${D.m==='sell'?`<label class="f">Sold on<select id="l-c">${Object.entries(CH).filter(([i])=>i!=='tcg'||by[D.id].tcg).map(([i,h])=>`<option value="${i}" ${i===D.ch?'selected':''}>${h.n}</option>`).join('')}</select></label>`:''}
+ <div id="l-o" style="margin:14px 0"></div><button class="pri" style="width:100%;min-height:48px" id="l-s" data-act="commit"></button>`:'<p class="m">Nothing to sell yet.</p>'}
+ <p class="m s" style="margin-top:12px">Phase 1 adds product search and new items.</p>`;if(L.length)outLog()}
+function outLog(){const P=pos(D.id),k=by[D.id],ok=Number.isInteger(D.qty)&&D.qty>0&&D.price>0&&(D.m==='buy'||D.qty<=P.qty),b=$('#l-s'),o=$('#l-o');b.disabled=!ok;
+ if(!ok){o.innerHTML=`<span class="dn">${D.m==='sell'&&D.qty>P.qty?`You hold ${P.qty}.`:'Enter a whole quantity and a price above zero.'}</span>`;b.textContent='Save';return}
+ if(D.m==='buy'){const c=costs(D.ch);b.textContent=`Save purchase, ${usd(D.qty*D.price,2)}`;o.innerHTML=`<div class="row"><span class="m">Break-even each</span><span class="n">${usd(beP(D.price,c),2)}</span></div><div class="row"><span class="m">Net profit at market</span><span class="n ${cl(netU(k.p[END],c)-D.price)}">${sg(D.qty*(netU(k.p[END],c)-D.price),2)}</span></div>`}
+ else{const t={t:'sell',sku:D.id,qty:D.qty,price:D.price,day:END,ch:D.ch,...cst()};TX.push(t);pos(D.id);TX.pop();b.textContent=D.qty===P.qty?'Save full exit':`Save partial exit, keep ${P.qty-D.qty}`;o.innerHTML=`<div class="row"><span class="m">Net payout</span><span class="n">${usd(D.qty*netU(D.price,costs(D.ch)),2)}</span></div><div class="row"><span class="m">Realized profit, oldest units first</span><span class="n ${cl(t.pnl)}">${sg(t.pnl,2)}</span></div>`}}
+const cst=()=>{const c=costs(D.ch);return{fee:c.f*100,ship:c.ship+c.sup}};
+function toast(t,back){undo=back;const e=$('#toast');$('span',e).textContent=t;$('button',e).style.display=back?'':'none';e.style.display='flex';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',6000)}
+/* ---------- settings ---------- */
+function drawSet(){const N=(k,l,u,st=1)=>`<label class="f">${l}, ${u}<input type="number" inputmode="decimal" id="z-${k}" data-set="${k}" min="0" step="${st}" value="${k==='fee'?S.fee[S.ch]:S[k]}"></label>`,C=(k,l)=>`<label class="chk"><input type="checkbox" id="z-${k}" data-set="${k}" ${S[k]?'checked':''}>${l}</label>`;
+ dr.innerHTML=`<div class="hd"><h2>Settings</h2><button class="sp" data-act="close">Close</button></div><p class="m s">Changes apply to every number and signal right away.</p>
+ <label class="f">Default marketplace<select id="z-ch" data-set="ch">${Object.entries(CH).map(([i,h])=>`<option value="${i}" ${i===S.ch?'selected':''}>${h.n}</option>`).join('')}</select></label>
+ <div class="two">${N('fee',CH[S.ch].n+' fee','%',.05)}${N('target','Target ROI','%')}${N('ship','Shipping','$',.25)}${N('sup','Supplies','$',.25)}</div>
+ <fieldset><legend>Signal thresholds</legend><div class="two">${N('spike','Spike over 30d avg','%')}${N('roll','Rollover off high','%')}${N('trim','Trim at net ROI','%')}${N('dip','Buy dip off high','%')}${N('hype','Release window','days')}</div></fieldset>
+ <fieldset><legend>Alerts</legend>${C('discord','Discord')}${C('telegram','Telegram')}${C('mute','Hold alerts when comp confidence is low')}</fieldset>
+ <fieldset><legend>Data</legend><div class="two"><button data-act="clear">Clear demo data</button><button data-act="restore">Restore demo</button></div></fieldset>`}
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{if(e.target===dlg||e.target===dr){e.target.close();return}
+ const b=e.target.closest('[data-act]');if(!b)return;const v=b.dataset.v,back=clone(TX);
+ ({go:()=>go(b.dataset.to),sku:()=>go('sku-'+b.dataset.id),range:()=>{range=v==='ALL'?v:+v;render()},heat:()=>{heat=v;render()},
+ regen:()=>{briefAt=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});render();toast('Brief rebuilt from the latest numbers')},
+ settings:()=>{drawSet();dr.showModal()},close:()=>b.closest('dialog').close(),log:()=>openLog(b.dataset.id||(view==='sku'?sku:null),b.dataset.m),
+ ch:()=>{sim.ch=v;sim.fee=null;$('#s-fee').value=S.fee[v];drawSim()},lm:()=>{D.m=v;setP();drawLog()},lk:()=>{D.id=v;setP();drawLog()},
+ q:()=>{D.qty=Math.max(1,(D.qty||0)+ +v);$('#l-q').value=D.qty;outLog()},
+ commit:()=>{TX.push(D.m==='buy'?B(D.id,D.qty,D.price,END):{t:'sell',sku:D.id,qty:D.qty,price:D.price,day:END,ch:D.ch,...cst()});save();dlg.close();render();toast(`${D.m==='buy'?'Bought':'Sold'} ${D.qty} ${by[D.id].sh}`,()=>{TX=back})},
+ clear:()=>{TX=[];save();dr.close();go('home');render();toast('Demo data cleared',()=>{TX=back})},restore:()=>{TX=clone(SEED);S=clone(DEF);save();if(dr.open)drawSet();render();toast('Demo data and settings restored')},
+ undo:()=>{undo&&undo();save();$('#toast').style.display='none';render()}})[b.dataset.act]?.()});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.set;
+ if(k&&t.type==='number'){const x=parseFloat(t.value);if(!(x>=0)||(k==='fee'&&x>=90))return;if(k==='fee')S.fee[S.ch]=x;else S[k]=x;sim=null;save();render()}
+ else if(k){S[k]=t.type==='checkbox'?t.checked:t.value;sim=null;save();if(k==='ch')drawSet();render()}
+ else if(t.id.startsWith('s-')){sim[t.id.slice(2)]=+t.value;drawSim()}
+ else if(t.id==='l-q'){D.qty=+t.value;outLog()}else if(t.id==='l-p'){D.price=+t.value;outLog()}else if(t.id==='l-c'){D.ch=t.value;outLog()}});
+addEventListener('hashchange',route);let w=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==w){w=innerWidth;render()}});ro.observe(document.body);
+route();
+}
+</script>
+</body>
+</html>
